@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#4f46e5">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg">
+<title>مصاريف البيت</title>
+<style>
+*{box-sizing:border-box;font-family:system-ui,"Segoe UI",Tahoma,sans-serif}
+body{margin:0;background:#f1f5f9;color:#0f172a;padding-bottom:90px}
+header{background:#4f46e5;color:#fff;padding:20px 16px 28px;border-radius:0 0 24px 24px}
+header small{opacity:.8}
+.bal{font-size:38px;font-weight:700;margin:6px 0}
+.row{display:flex;gap:8px;align-items:center}
+.sp{flex:1}
+.card{background:#fff;border-radius:16px;padding:14px;margin:12px;box-shadow:0 1px 3px #0001}
+.tabs{display:flex;gap:6px;margin:12px}
+.tabs button{flex:1;padding:10px;border:0;border-radius:12px;background:#e2e8f0;font-size:15px}
+.tabs button.on{background:#4f46e5;color:#fff}
+.tx{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #f1f5f9}
+.ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:22px;flex:none}
+.amt{font-weight:700;white-space:nowrap}
+.exp{color:#dc2626}.inc{color:#16a34a}
+.muted{color:#64748b;font-size:12px}
+.fab{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);display:flex;gap:10px}
+.fab button{border:0;border-radius:30px;padding:14px 22px;font-size:16px;color:#fff;box-shadow:0 4px 12px #0003}
+input,select,textarea{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:12px;font-size:16px;margin:6px 0}
+.btn{width:100%;padding:13px;border:0;border-radius:12px;background:#4f46e5;color:#fff;font-size:16px;margin-top:8px}
+.btn.gray{background:#e2e8f0;color:#0f172a}
+dialog{border:0;border-radius:20px;width:92%;max-width:420px;padding:18px}
+dialog::backdrop{background:#0006}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0}
+.chip{border:2px solid transparent;border-radius:12px;padding:8px 2px;text-align:center;font-size:12px;cursor:pointer;background:#f8fafc}
+.chip.on{border-color:#4f46e5}
+.chip span{display:block;font-size:22px}
+.emo{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;font-size:22px;text-align:center}
+.emo div{padding:4px;border-radius:8px;cursor:pointer}.emo div.on{background:#c7d2fe}
+.bar{height:10px;border-radius:6px;background:#e2e8f0;overflow:hidden;margin-top:4px}
+.bar i{display:block;height:100%}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+
+<section id="login" class="card hide" style="margin-top:60px">
+  <h2>💰 مصاريف البيت</h2>
+  <input id="em" type="email" placeholder="الإيميل">
+  <input id="pw" type="password" placeholder="كلمة السر">
+  <button class="btn" onclick="signIn()">دخول</button>
+  <button class="btn gray" onclick="signUp()">حساب جديد</button>
+  <p id="lmsg" class="muted"></p>
+</section>
+
+<main id="app" class="hide">
+  <header>
+    <div class="row"><small>الرصيد الحالي</small><span class="sp"></span>
+      <small id="who"></small>&nbsp;<button onclick="sb.auth.signOut()" style="background:#fff3;border:0;color:#fff;border-radius:8px;padding:4px 8px">خروج</button></div>
+    <div class="bal" id="bal">0</div>
+    <div class="row"><small>هذا الشهر: دخل <b id="mi">0</b> · مصروف <b id="me">0</b></small></div>
+  </header>
+
+  <div class="tabs">
+    <button class="on" data-t="list">العمليات</button>
+    <button data-t="rep">التقرير</button>
+    <button data-t="cats">التصنيفات</button>
+  </div>
+
+  <div id="t-list" class="card"></div>
+  <div id="t-rep" class="card hide">
+    <div class="row"><input id="month" type="month" style="width:auto"><span class="sp"></span></div>
+    <div id="rep"></div>
+  </div>
+  <div id="t-cats" class="card hide">
+    <div id="catlist"></div>
+    <button class="btn" onclick="openCat()">+ تصنيف جديد</button>
+  </div>
+
+  <div class="fab">
+    <button style="background:#dc2626" onclick="openTx('expense')">− مصروف</button>
+    <button style="background:#16a34a" onclick="openTx('income')">+ إضافة فلوس</button>
+  </div>
+</main>
+
+<dialog id="dTx">
+  <h3 id="txTitle"></h3>
+  <input id="txAmt" type="number" inputmode="decimal" placeholder="المبلغ">
+  <div id="txCats"></div>
+  <input id="txNote" placeholder="ملاحظة (اختياري)">
+  <input id="txDate" type="datetime-local">
+  <button class="btn" onclick="saveTx()">حفظ</button>
+  <button class="btn gray hide" id="txDel" onclick="delTx()">حذف</button>
+  <button class="btn gray" onclick="dTx.close()">إلغاء</button>
+</dialog>
+
+<dialog id="dCat">
+  <h3 id="catTitle">تصنيف</h3>
+  <input id="catName" placeholder="اسم التصنيف">
+  <div class="row">اللون <input id="catColor" type="color" value="#4f46e5" style="height:44px"></div>
+  <div class="emo" id="emo"></div>
+  <input id="catIcon" placeholder="أو اكتب أي إيموجي" maxlength="4">
+  <button class="btn" onclick="saveCat()">حفظ</button>
+  <button class="btn gray hide" id="catDel" onclick="delCat()">حذف</button>
+  <button class="btn gray" onclick="dCat.close()">إلغاء</button>
+</dialog>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+// ====== الإعدادات ======
+const SUPABASE_URL = 'https://bfuizgbidivrmcsnbtyx.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_CyZjUOoFJDrPEkIDx1ZscQ_LLWD238y';
+// =======================
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const $ = id => document.getElementById(id);
+const fmt = n => Number(n).toLocaleString('ar-EG', {maximumFractionDigits: 2}) + ' ج';
+const EMO = '🍔🛒🚕⛽💡💧🔥📱🏠💊👶🎓👗🎁🍽️☕🚌✈️🎬💇🐾🔧🧾💳🏦💼📦❤️🎮📚🧴🥖'.match(/\p{Extended_Pictographic}️?/gu);
+let cats = [], txs = [], cur = {}, user = null;
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const catOf = id => cats.find(c => c.id === id) || {name: 'بدون تصنيف', color: '#94a3b8', icon: '•'};
+const nameOf = e => (e || '').split('@')[0];
+
+// ---- Auth ----
+async function signIn() {
+  const {error} = await sb.auth.signInWithPassword({email: $('em').value.trim(), password: $('pw').value});
+  $('lmsg').textContent = error ? 'خطأ: ' + error.message : '';
+}
+async function signUp() {
+  const {error} = await sb.auth.signUp({email: $('em').value.trim(), password: $('pw').value});
+  $('lmsg').textContent = error ? 'خطأ: ' + error.message : 'تم إنشاء الحساب، ادخل دلوقتي (أو أكد الإيميل لو مطلوب).';
+}
+sb.auth.onAuthStateChange((_e, s) => {
+  user = s?.user || null;
+  $('login').classList.toggle('hide', !!user);
+  $('app').classList.toggle('hide', !user);
+  if (user) { $('who').textContent = nameOf(user.email); load(); }
+});
+
+// ---- Data ----
+async function load() {
+  const [c, t] = await Promise.all([
+    sb.from('categories').select('*').order('id'),
+    sb.from('transactions').select('*').order('created_at', {ascending: false}).limit(5000)
+  ]);
+  if (c.error || t.error) return alert('مفيش صلاحية — اتأكد إن إيميلك متضاف في allowed_users');
+  cats = c.data; txs = t.data; render();
+}
+sb.channel('db').on('postgres_changes', {event: '*', schema: 'public'}, () => user && load()).subscribe();
+
+function render() {
+  const bal = txs.reduce((s, t) => s + (t.kind === 'income' ? 1 : -1) * t.amount, 0);
+  $('bal').textContent = fmt(bal);
+  $('bal').style.color = bal < 0 ? '#fecaca' : '#fff';
+  const m = new Date().toISOString().slice(0, 7), mt = txs.filter(t => t.created_at.startsWith(m));
+  $('mi').textContent = fmt(mt.filter(t => t.kind === 'income').reduce((s, t) => s + +t.amount, 0));
+  $('me').textContent = fmt(mt.filter(t => t.kind === 'expense').reduce((s, t) => s + +t.amount, 0));
+
+  $('t-list').innerHTML = txs.length ? txs.slice(0, 300).map(t => {
+    const c = t.kind === 'income' ? {icon: '💵', color: '#16a34a', name: 'إضافة فلوس'} : catOf(t.category_id);
+    const d = new Date(t.created_at);
+    return `<div class="tx" onclick="openTx('${t.kind}',${t.id})">
+      <div class="ic" style="background:${c.color}22">${esc(c.icon)}</div>
+      <div class="sp"><b>${esc(c.name)}</b>${t.note ? ' · ' + esc(t.note) : ''}
+        <div class="muted">${esc(nameOf(t.user_email))} · ${d.toLocaleDateString('ar-EG')} ${d.toLocaleTimeString('ar-EG', {hour: '2-digit', minute: '2-digit'})}</div></div>
+      <div class="amt ${t.kind === 'income' ? 'inc' : 'exp'}">${t.kind === 'income' ? '+' : '−'}${fmt(t.amount)}</div></div>`;
+  }).join('') : '<p class="muted">لسه مفيش عمليات. ابدأ بـ "إضافة فلوس".</p>';
+
+  $('catlist').innerHTML = cats.map(c => `<div class="tx" onclick="openCat(${c.id})">
+    <div class="ic" style="background:${c.color}33">${esc(c.icon)}</div><b class="sp">${esc(c.name)}</b>
+    <span style="width:18px;height:18px;border-radius:50%;background:${c.color}"></span></div>`).join('');
+  renderRep();
+}
+
+function renderRep() {
+  const m = $('month').value || new Date().toISOString().slice(0, 7);
+  $('month').value = m;
+  const ex = txs.filter(t => t.kind === 'expense' && t.created_at.startsWith(m));
+  const tot = ex.reduce((s, t) => s + +t.amount, 0);
+  const by = {}, byU = {};
+  ex.forEach(t => { by[t.category_id] = (by[t.category_id] || 0) + +t.amount; byU[t.user_email] = (byU[t.user_email] || 0) + +t.amount; });
+  const rows = Object.entries(by).sort((a, b) => b[1] - a[1]).map(([id, v]) => {
+    const c = catOf(+id || null);
+    return `<div style="margin:10px 0"><div class="row">${esc(c.icon)} <b>${esc(c.name)}</b><span class="sp"></span>${fmt(v)} <span class="muted">(${Math.round(v / tot * 100)}%)</span></div>
+      <div class="bar"><i style="width:${v / tot * 100}%;background:${c.color}"></i></div></div>`;
+  }).join('');
+  const users = Object.entries(byU).map(([e, v]) => `<div class="row"><span>👤 ${esc(nameOf(e))}</span><span class="sp"></span>${fmt(v)}</div>`).join('');
+  $('rep').innerHTML = tot ? `<h3>إجمالي المصروف: <span class="exp">${fmt(tot)}</span></h3>${rows}<hr>${users}` : '<p class="muted">مفيش مصاريف في الشهر ده.</p>';
+}
+$('month').onchange = renderRep;
+
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b));
+  ['list', 'rep', 'cats'].forEach(t => $('t-' + t).classList.toggle('hide', t !== b.dataset.t));
+});
+
+// ---- Transactions ----
+function localDT(d) { const z = new Date(d - d.getTimezoneOffset() * 6e4); return z.toISOString().slice(0, 16); }
+function openTx(kind, id) {
+  const t = id ? txs.find(x => x.id === id) : null;
+  cur = {kind, id, cat: t?.category_id ?? cats[0]?.id};
+  $('txTitle').textContent = (id ? 'تعديل ' : '') + (kind === 'income' ? 'إضافة فلوس' : 'مصروف');
+  $('txAmt').value = t?.amount ?? '';
+  $('txNote').value = t?.note ?? '';
+  $('txDate').value = localDT(t ? new Date(t.created_at) : new Date());
+  $('txDel').classList.toggle('hide', !id);
+  $('txCats').classList.toggle('hide', kind === 'income');
+  drawTxCats();
+  $('dTx').showModal(); $('txAmt').focus();
+}
+function drawTxCats() {
+  $('txCats').innerHTML = '<div class="grid">' + cats.map(c =>
+    `<div class="chip ${c.id === cur.cat ? 'on' : ''}" style="background:${c.color}1a" onclick="cur.cat=${c.id};drawTxCats()"><span>${esc(c.icon)}</span>${esc(c.name)}</div>`).join('') + '</div>';
+}
+async function saveTx() {
+  const amount = parseFloat($('txAmt').value);
+  if (!(amount > 0)) return alert('اكتب مبلغ صحيح');
+  const row = {kind: cur.kind, amount, note: $('txNote').value.trim() || null,
+    category_id: cur.kind === 'expense' ? cur.cat : null, created_at: new Date($('txDate').value).toISOString()};
+  const {error} = cur.id ? await sb.from('transactions').update(row).eq('id', cur.id) : await sb.from('transactions').insert(row);
+  if (error) return alert(error.message);
+  $('dTx').close(); load();
+}
+async function delTx() {
+  if (!confirm('تحذف العملية دي؟')) return;
+  await sb.from('transactions').delete().eq('id', cur.id); $('dTx').close(); load();
+}
+
+// ---- Categories ----
+function openCat(id) {
+  const c = id ? cats.find(x => x.id === id) : null;
+  cur = {catId: id};
+  $('catTitle').textContent = id ? 'تعديل تصنيف' : 'تصنيف جديد';
+  $('catName').value = c?.name ?? '';
+  $('catColor').value = c?.color ?? '#4f46e5';
+  $('catIcon').value = c?.icon ?? '🛒';
+  $('catDel').classList.toggle('hide', !id);
+  drawEmo(); $('dCat').showModal();
+}
+function drawEmo() {
+  $('emo').innerHTML = EMO.map(e => `<div class="${e === $('catIcon').value ? 'on' : ''}" onclick="$('catIcon').value='${e}';drawEmo()">${e}</div>`).join('');
+}
+$('catIcon').oninput = drawEmo;
+async function saveCat() {
+  const row = {name: $('catName').value.trim(), color: $('catColor').value, icon: $('catIcon').value.trim() || '📦'};
+  if (!row.name) return alert('اكتب اسم التصنيف');
+  const {error} = cur.catId ? await sb.from('categories').update(row).eq('id', cur.catId) : await sb.from('categories').insert(row);
+  if (error) return alert(error.message);
+  $('dCat').close(); load();
+}
+async function delCat() {
+  if (!confirm('تحذف التصنيف؟ المصاريف اللي عليه هتفضل بس من غير تصنيف.')) return;
+  await sb.from('categories').delete().eq('id', cur.catId); $('dCat').close(); load();
+}
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
