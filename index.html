@@ -25,7 +25,7 @@ header small{opacity:.8}
 .exp{color:#dc2626}.inc{color:#16a34a}
 .muted{color:#64748b;font-size:12px}
 .fab{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);display:flex;gap:10px}
-.fab button{border:0;border-radius:30px;padding:14px 22px;font-size:16px;color:#fff;box-shadow:0 4px 12px #0003}
+.fab button{border:0;border-radius:30px;padding:14px 16px;font-size:15px;white-space:nowrap;color:#fff;box-shadow:0 4px 12px #0003}
 input,select,textarea{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:12px;font-size:16px;margin:6px 0}
 .btn{width:100%;padding:13px;border:0;border-radius:12px;background:#4f46e5;color:#fff;font-size:16px;margin-top:8px}
 .btn.gray{background:#e2e8f0;color:#0f172a}
@@ -40,6 +40,8 @@ dialog::backdrop{background:#0006}
 .bar{height:10px;border-radius:6px;background:#e2e8f0;overflow:hidden;margin-top:4px}
 .bar i{display:block;height:100%}
 .hide{display:none!important}
+.cyc{margin:14px 0 4px;padding:8px;border-radius:10px;background:#4f46e5;color:#fff;text-align:center;font-weight:700;font-size:14px}
+.day{font-weight:700;color:#4f46e5;font-size:14px;padding:14px 0 4px;border-bottom:2px solid #e0e7ff}
 </style>
 </head>
 <body>
@@ -58,7 +60,8 @@ dialog::backdrop{background:#0006}
     <div class="row"><small>الرصيد الحالي</small><span class="sp"></span>
       <small id="who"></small>&nbsp;<button onclick="sb.auth.signOut()" style="background:#fff3;border:0;color:#fff;border-radius:8px;padding:4px 8px">خروج</button></div>
     <div class="bal" id="bal">0</div>
-    <div class="row"><small>هذا الشهر: دخل <b id="mi">0</b> · مصروف <b id="me">0</b></small></div>
+    <div class="row"><small><span id="plabel">هذا الشهر</span>: دخل <b id="mi">0</b> · مصروف <b id="me">0</b></small></div>
+    <div class="row" id="per" style="margin-top:12px;flex-wrap:wrap"></div>
   </header>
 
   <div class="tabs">
@@ -67,10 +70,26 @@ dialog::backdrop{background:#0006}
     <button data-t="cats">التصنيفات</button>
   </div>
 
-  <div id="t-list" class="card"></div>
+  <div id="t-list" class="card">
+    <div class="row">
+      <input id="day" type="date" style="width:auto">
+      <span class="sp"></span>
+      <button id="dayClr" class="hide" style="border:0;border-radius:10px;padding:8px 12px;background:#e2e8f0">عرض الكل ✕</button>
+    </div>
+    <div id="txlist"></div>
+  </div>
   <div id="t-rep" class="card hide">
-    <div class="row"><input id="month" type="month" style="width:auto"><span class="sp"></span></div>
+    <div class="row">
+      <select id="cyc" class="hide" style="width:auto;flex:1"></select>
+      <input id="month" type="month" style="width:auto">
+    </div>
     <div id="rep"></div>
+    <hr>
+    <div class="row">
+      <input id="cycAt" type="datetime-local" style="flex:1">
+      <button onclick="addCycle()" style="border:0;border-radius:12px;padding:12px;background:#4f46e5;color:#fff;white-space:nowrap">🔄 بداية دورة جديدة</button>
+    </div>
+    <button id="cycDel" class="btn gray hide" onclick="delCycle()">حذف بداية الدورة المختارة</button>
   </div>
   <div id="t-cats" class="card hide">
     <div id="catlist"></div>
@@ -80,6 +99,7 @@ dialog::backdrop{background:#0006}
   <div class="fab">
     <button style="background:#dc2626" onclick="openTx('expense')">− مصروف</button>
     <button style="background:#16a34a" onclick="openTx('income')">+ إضافة فلوس</button>
+    <button style="background:#0891b2" onclick="openTx('transfer')">⇄ تحويل</button>
   </div>
 </main>
 
@@ -87,8 +107,13 @@ dialog::backdrop{background:#0006}
   <h3 id="txTitle"></h3>
   <input id="txAmt" type="number" inputmode="decimal" placeholder="المبلغ">
   <div id="txCats"></div>
+  <div id="txPeople" class="row">
+    <label class="sp">من<select id="txFrom"></select></label>
+    <label class="sp">إلى<select id="txTo"></select></label>
+  </div>
   <input id="txNote" placeholder="ملاحظة (اختياري)">
   <input id="txDate" type="datetime-local">
+  <label id="txCycWrap" class="row" style="margin:6px 0"><input id="txCyc" type="checkbox" style="width:auto;margin:0"> 🔄 بداية دورة جديدة من تاريخ العملية دي (مرتب)</label>
   <button class="btn" onclick="saveTx()">حفظ</button>
   <button class="btn gray hide" id="txDel" onclick="delTx()">حذف</button>
   <button class="btn gray" onclick="dTx.close()">إلغاء</button>
@@ -108,14 +133,14 @@ dialog::backdrop{background:#0006}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 // ====== الإعدادات ======
-const SUPABASE_URL = 'https://bfuizgbidivrmcsnbtyx.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_CyZjUOoFJDrPEkIDx1ZscQ_LLWD238y';
+const SUPABASE_URL = 'https://delolqiyklgnawxibjkp.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_wPjPonIS8TJ831gWJaRsQQ_8mrUdy6G';
 // =======================
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const $ = id => document.getElementById(id);
 const fmt = n => Number(n).toLocaleString('ar-EG', {maximumFractionDigits: 2}) + ' ج';
 const EMO = '🍔🛒🚕⛽💡💧🔥📱🏠💊👶🎓👗🎁🍽️☕🚌✈️🎬💇🐾🔧🧾💳🏦💼📦❤️🎮📚🧴🥖'.match(/\p{Extended_Pictographic}️?/gu);
-let cats = [], txs = [], cur = {}, user = null;
+let cats = [], txs = [], people = [], cycles = [], cur = {}, user = null;
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const catOf = id => cats.find(c => c.id === id) || {name: 'بدون تصنيف', color: '#94a3b8', icon: '•'};
@@ -123,10 +148,12 @@ const nameOf = e => (e || '').split('@')[0];
 
 // ---- Auth ----
 async function signIn() {
+  if (!$('em').value.trim() || !$('pw').value) return $('lmsg').textContent = 'اكتب الإيميل وكلمة السر';
   const {error} = await sb.auth.signInWithPassword({email: $('em').value.trim(), password: $('pw').value});
   $('lmsg').textContent = error ? 'خطأ: ' + error.message : '';
 }
 async function signUp() {
+  if (!$('em').value.trim() || $('pw').value.length < 6) return $('lmsg').textContent = 'اكتب الإيميل وكلمة سر 6 حروف على الأقل';
   const {error} = await sb.auth.signUp({email: $('em').value.trim(), password: $('pw').value});
   $('lmsg').textContent = error ? 'خطأ: ' + error.message : 'تم إنشاء الحساب، ادخل دلوقتي (أو أكد الإيميل لو مطلوب).';
 }
@@ -139,12 +166,28 @@ sb.auth.onAuthStateChange((_e, s) => {
 
 // ---- Data ----
 async function load() {
-  const [c, t] = await Promise.all([
+  const [c, t, p, y] = await Promise.all([
     sb.from('categories').select('*').order('id'),
-    sb.from('transactions').select('*').order('created_at', {ascending: false}).limit(5000)
+    loadAllTx(),
+    sb.rpc('household'),
+    sb.from('cycles').select('*').order('start_at', {ascending: false})
   ]);
   if (c.error || t.error) return alert('مفيش صلاحية — اتأكد إن إيميلك متضاف في allowed_users');
-  cats = c.data; txs = t.data; render();
+  cats = c.data; txs = t.data; cycles = y.error ? [] : y.data;
+  people = p.error ? [] : p.data.map(r => typeof r === 'string' ? r : r.household);
+  render();
+}
+// يجيب كل العمليات على دفعات (Supabase بيرجّع 1000 صف بس في الطلب الواحد)
+async function loadAllTx() {
+  const PAGE = 1000, all = [];
+  for (let from = 0; ; from += PAGE) {
+    const {data, error} = await sb.from('transactions').select('*')
+      .order('created_at', {ascending: false}).order('id', {ascending: false})
+      .range(from, from + PAGE - 1);
+    if (error) return {error};
+    all.push(...data);
+    if (data.length < PAGE) return {data: all};
+  }
 }
 sb.channel('db').on('postgres_changes', {event: '*', schema: 'public'}, () => user && load()).subscribe();
 
@@ -152,30 +195,116 @@ function render() {
   const bal = txs.reduce((s, t) => s + (t.kind === 'income' ? 1 : -1) * t.amount, 0);
   $('bal').textContent = fmt(bal);
   $('bal').style.color = bal < 0 ? '#fecaca' : '#fff';
-  const m = new Date().toISOString().slice(0, 7), mt = txs.filter(t => t.created_at.startsWith(m));
+
+  // رصيد كل شخص: الدخل له، المصروف عليه، والتحويل بيتخصم من اللي حوّل ويتضاف للي استلم
+  const per = Object.fromEntries(people.map(e => [e, 0]));
+  txs.forEach(t => {
+    const a = +t.amount;
+    if (t.kind === 'transfer') { per[t.user_email] = (per[t.user_email] || 0) - a; per[t.to_email] = (per[t.to_email] || 0) + a; }
+    else per[t.user_email] = (per[t.user_email] || 0) + (t.kind === 'income' ? a : -a);
+  });
+  $('per').innerHTML = Object.entries(per).map(([e, v]) =>
+    `<div style="flex:1;min-width:120px;background:#fff2;border-radius:12px;padding:8px 10px">
+      <small>👤 ${esc(nameOf(e))}${e === user.email ? ' (أنا)' : ''}</small>
+      <div style="font-weight:700;font-size:18px;color:${v < 0 ? '#fecaca' : '#fff'}">${fmt(v)}</div></div>`).join('');
+  const cr = curRange(), mt = txs.filter(t => inRange(t, cr));
+  $('plabel').textContent = cycles.length ? 'الدورة الحالية' : 'هذا الشهر';
   $('mi').textContent = fmt(mt.filter(t => t.kind === 'income').reduce((s, t) => s + +t.amount, 0));
   $('me').textContent = fmt(mt.filter(t => t.kind === 'expense').reduce((s, t) => s + +t.amount, 0));
 
-  $('t-list').innerHTML = txs.length ? txs.slice(0, 300).map(t => {
-    const c = t.kind === 'income' ? {icon: '💵', color: '#16a34a', name: 'إضافة فلوس'} : catOf(t.category_id);
-    const d = new Date(t.created_at);
-    return `<div class="tx" onclick="openTx('${t.kind}',${t.id})">
-      <div class="ic" style="background:${c.color}22">${esc(c.icon)}</div>
-      <div class="sp"><b>${esc(c.name)}</b>${t.note ? ' · ' + esc(t.note) : ''}
-        <div class="muted">${esc(nameOf(t.user_email))} · ${d.toLocaleDateString('ar-EG')} ${d.toLocaleTimeString('ar-EG', {hour: '2-digit', minute: '2-digit'})}</div></div>
-      <div class="amt ${t.kind === 'income' ? 'inc' : 'exp'}">${t.kind === 'income' ? '+' : '−'}${fmt(t.amount)}</div></div>`;
-  }).join('') : '<p class="muted">لسه مفيش عمليات. ابدأ بـ "إضافة فلوس".</p>';
-
+  renderList();
   $('catlist').innerHTML = cats.map(c => `<div class="tx" onclick="openCat(${c.id})">
     <div class="ic" style="background:${c.color}33">${esc(c.icon)}</div><b class="sp">${esc(c.name)}</b>
     <span style="width:18px;height:18px;border-radius:50%;background:${c.color}"></span></div>`).join('');
   renderRep();
 }
 
+// ---- قائمة العمليات مجمعة باليوم + فلتر يوم (الفلتر في الذاكرة بس، بيرجع فاضي عند الخروج) ----
+const dayKey = t => localDT(new Date(t.created_at)).slice(0, 10);
+function clearDay() { $('day').value = ''; renderList(); }
+$('day').onchange = () => renderList();
+$('dayClr').onclick = clearDay;
+document.addEventListener('visibilitychange', () => { if (document.hidden) clearDay(); });
+
+function renderList() {
+  const day = $('day').value;
+  $('dayClr').classList.toggle('hide', !day);
+  const list = day ? txs.filter(t => dayKey(t) === day) : txs.slice(0, 300);
+  // فواصل الدورات: الفاصل بيتحط فوق عمليات الدورة (القائمة من الأحدث للأقدم)
+  const cs = day ? cycles.filter(c => localDT(new Date(c.start_at)).slice(0, 10) === day) : cycles;
+  let last = '', ci = 0, html = '';
+  const sep = c => `<div class="cyc">🔄 بداية دورة جديدة — ${new Date(c.start_at).toLocaleDateString('ar-EG', {day: 'numeric', month: 'long', year: 'numeric'})}</div>`;
+  list.forEach(t => {
+    const d = new Date(t.created_at);
+    // الدورات اللي بدأت بعد العملية دي يبقى فاصلها قبلها (تحت عمليات الدورة الأحدث)
+    while (ci < cs.length && new Date(cs[ci].start_at) > d) { html += sep(cs[ci++]); last = ''; }
+    const k = dayKey(t);
+    if (k !== last) html += `<div class="day">📅 ${d.toLocaleDateString('ar-EG', {weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'})}</div>`;
+    last = k;
+    html += txRow(t);
+  });
+  // فاصل الدورة اللي بدأت قبل آخر عملية معروضة (لو القائمة مش مقطوعة)
+  if (ci < cs.length && (day || txs.length <= 300)) html += sep(cs[ci]);
+  $('txlist').innerHTML = html || `<p class="muted">${day ? 'مفيش عمليات في اليوم ده.' : 'لسه مفيش عمليات. ابدأ بـ "إضافة فلوس".'}</p>`;
+}
+
+function txRow(t) {
+    const tr = t.kind === 'transfer';
+    const c = t.kind === 'income' ? {icon: '💵', color: '#16a34a', name: 'إضافة فلوس'}
+      : tr ? {icon: '⇄', color: '#0891b2', name: 'تحويل'} : catOf(t.category_id);
+    const d = new Date(t.created_at);
+    const who = tr ? `${esc(nameOf(t.user_email))} ← ${esc(nameOf(t.to_email))}` : esc(nameOf(t.user_email));
+    return `<div class="tx" onclick="openTx('${t.kind}',${t.id})">
+      <div class="ic" style="background:${c.color}22">${esc(c.icon)}</div>
+      <div class="sp"><b>${esc(c.name)}</b>${t.note ? ' · ' + esc(t.note) : ''}
+        <div class="muted">${who} · ${d.toLocaleTimeString('ar-EG', {hour: '2-digit', minute: '2-digit'})}</div></div>
+      <div class="amt ${t.kind === 'income' ? 'inc' : tr ? '' : 'exp'}" ${tr ? 'style="color:#0891b2"' : ''}>${t.kind === 'income' ? '+' : tr ? '' : '−'}${fmt(t.amount)}</div></div>`;
+}
+
+// ---- الدورات ----
+const fd = d => d.toLocaleDateString('ar-EG', {day: 'numeric', month: 'short', year: 'numeric'});
+function cycleRange(c) { const i = cycles.indexOf(c); return {from: new Date(c.start_at), to: i > 0 ? new Date(cycles[i - 1].start_at) : null}; }
+function monthRange(m) { const [y, mo] = m.split('-').map(Number); return {from: new Date(y, mo - 1, 1), to: new Date(y, mo, 1)}; }
+const inRange = (t, r) => { const d = new Date(t.created_at); return d >= r.from && (!r.to || d < r.to); };
+function curRange() {
+  const now = new Date(), c = cycles.find(c => new Date(c.start_at) <= now);
+  return c ? cycleRange(c) : monthRange(localDT(now).slice(0, 7));
+}
+function repRange() {
+  if (cycles.length) return cycleRange(cycles.find(c => c.id == $('cyc').value) || cycles[0]);
+  if (!$('month').value) $('month').value = localDT(new Date()).slice(0, 7);
+  return monthRange($('month').value);
+}
+function fillCycles() {
+  const sel = $('cyc').value;
+  $('cyc').innerHTML = cycles.map((c, i) => {
+    const r = cycleRange(c);
+    return `<option value="${c.id}">🔄 ${fd(r.from)} ← ${r.to ? fd(new Date(r.to - 1)) : 'الآن'}${i ? '' : ' (الحالية)'}</option>`;
+  }).join('');
+  if (cycles.some(c => c.id == sel)) $('cyc').value = sel;
+  $('cyc').classList.toggle('hide', !cycles.length);
+  $('month').classList.toggle('hide', !!cycles.length);
+  $('cycDel').classList.toggle('hide', !cycles.length);
+  if (!$('cycAt').value) $('cycAt').value = localDT(new Date());
+}
+async function addCycle(at) {
+  const iso = new Date(at || $('cycAt').value).toISOString();
+  if (cycles.some(c => new Date(c.start_at).toISOString() === iso)) return;
+  const {error} = await sb.from('cycles').insert({start_at: iso});
+  if (error) return alert(error.message);
+  $('cycAt').value = ''; $('cyc').value = ''; load();
+}
+async function delCycle() {
+  const c = cycles.find(c => c.id == $('cyc').value) || cycles[0];
+  if (!c || !confirm(`تحذف بداية الدورة اللي بتبدأ ${fd(new Date(c.start_at))}؟ عملياتها هتنضم للدورة اللي قبلها.`)) return;
+  await sb.from('cycles').delete().eq('id', c.id); $('cyc').value = ''; load();
+}
+
 function renderRep() {
-  const m = $('month').value || new Date().toISOString().slice(0, 7);
-  $('month').value = m;
-  const ex = txs.filter(t => t.kind === 'expense' && t.created_at.startsWith(m));
+  fillCycles();
+  const r = repRange(), inR = txs.filter(t => inRange(t, r));
+  const ex = inR.filter(t => t.kind === 'expense');
+  const inc = inR.filter(t => t.kind === 'income').reduce((s, t) => s + +t.amount, 0);
   const tot = ex.reduce((s, t) => s + +t.amount, 0);
   const by = {}, byU = {};
   ex.forEach(t => { by[t.category_id] = (by[t.category_id] || 0) + +t.amount; byU[t.user_email] = (byU[t.user_email] || 0) + +t.amount; });
@@ -185,13 +314,23 @@ function renderRep() {
       <div class="bar"><i style="width:${v / tot * 100}%;background:${c.color}"></i></div></div>`;
   }).join('');
   const users = Object.entries(byU).map(([e, v]) => `<div class="row"><span>👤 ${esc(nameOf(e))}</span><span class="sp"></span>${fmt(v)}</div>`).join('');
-  $('rep').innerHTML = tot ? `<h3>إجمالي المصروف: <span class="exp">${fmt(tot)}</span></h3>${rows}<hr>${users}` : '<p class="muted">مفيش مصاريف في الشهر ده.</p>';
+  // المرحّل = الرصيد الفعلي لحظة بداية الدورة (كل الدخل ناقص كل المصروف قبلها؛ التحويلات صافيها صفر)
+  const carry = txs.filter(t => t.kind !== 'transfer' && new Date(t.created_at) < r.from)
+    .reduce((s, t) => s + (t.kind === 'income' ? 1 : -1) * t.amount, 0);
+  const left = carry + inc - tot;
+  const summary = `<div class="row" style="margin:10px 0"><b>مرحّل من ${cycles.length ? 'الدورة' : 'الشهر'} السابق${cycles.length ? 'ة' : ''}</b><span class="sp"></span><b class="${carry < 0 ? 'exp' : ''}">${fmt(carry)}</b></div>
+    <div class="row" style="margin:10px 0"><b>إجمالي الدخل</b><span class="sp"></span><b class="inc">${fmt(inc)}</b></div>
+    <div class="row" style="margin:10px 0"><b>إجمالي المصروف</b><span class="sp"></span><b class="exp">${fmt(tot)}</b></div>
+    <div class="row" style="margin:10px 0"><b>المتبقي</b><span class="sp"></span><b class="${left < 0 ? 'exp' : 'inc'}">${fmt(left)}</b></div>`;
+  $('rep').innerHTML = summary + (tot ? `<hr>${rows}<hr>${users}` : `<p class="muted">مفيش مصاريف في ${cycles.length ? 'الدورة' : 'الشهر'} ده.</p>`);
 }
 $('month').onchange = renderRep;
+$('cyc').onchange = renderRep;
 
 document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
   document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b));
   ['list', 'rep', 'cats'].forEach(t => $('t-' + t).classList.toggle('hide', t !== b.dataset.t));
+  if (b.dataset.t !== 'list') clearDay();
 });
 
 // ---- Transactions ----
@@ -199,12 +338,21 @@ function localDT(d) { const z = new Date(d - d.getTimezoneOffset() * 6e4); retur
 function openTx(kind, id) {
   const t = id ? txs.find(x => x.id === id) : null;
   cur = {kind, id, cat: t?.category_id ?? cats[0]?.id};
-  $('txTitle').textContent = (id ? 'تعديل ' : '') + (kind === 'income' ? 'إضافة فلوس' : 'مصروف');
+  $('txTitle').textContent = (id ? 'تعديل ' : '') + ({income: 'إضافة فلوس', expense: 'مصروف', transfer: 'تحويل'})[kind];
+  $('txPeople').classList.toggle('hide', kind !== 'transfer');
+  if (kind === 'transfer') {
+    if (people.length < 2) return alert('لازم يكون فيه شخصين على الأقل في allowed_users عشان التحويل');
+    const from = t?.user_email ?? user.email, to = t?.to_email ?? people.find(e => e !== from);
+    const opts = sel => people.map(e => `<option value="${esc(e)}" ${e === sel ? 'selected' : ''}>${esc(nameOf(e))}</option>`).join('');
+    $('txFrom').innerHTML = opts(from); $('txTo').innerHTML = opts(to);
+  }
   $('txAmt').value = t?.amount ?? '';
   $('txNote').value = t?.note ?? '';
   $('txDate').value = localDT(t ? new Date(t.created_at) : new Date());
   $('txDel').classList.toggle('hide', !id);
-  $('txCats').classList.toggle('hide', kind === 'income');
+  $('txCats').classList.toggle('hide', kind !== 'expense');
+  $('txCyc').checked = false;
+  $('txCycWrap').classList.toggle('hide', kind !== 'income' || !!id);
   drawTxCats();
   $('dTx').showModal(); $('txAmt').focus();
 }
@@ -216,9 +364,14 @@ async function saveTx() {
   const amount = parseFloat($('txAmt').value);
   if (!(amount > 0)) return alert('اكتب مبلغ صحيح');
   const row = {kind: cur.kind, amount, note: $('txNote').value.trim() || null,
-    category_id: cur.kind === 'expense' ? cur.cat : null, created_at: new Date($('txDate').value).toISOString()};
+    category_id: cur.kind === 'expense' ? cur.cat : null, to_email: null, created_at: new Date($('txDate').value).toISOString()};
+  if (cur.kind === 'transfer') {
+    row.user_email = $('txFrom').value; row.to_email = $('txTo').value;
+    if (row.user_email === row.to_email) return alert('اختار شخصين مختلفين');
+  }
   const {error} = cur.id ? await sb.from('transactions').update(row).eq('id', cur.id) : await sb.from('transactions').insert(row);
   if (error) return alert(error.message);
+  if (cur.kind === 'income' && !cur.id && $('txCyc').checked) await addCycle(row.created_at);
   $('dTx').close(); load();
 }
 async function delTx() {
