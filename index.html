@@ -50,19 +50,19 @@ input:focus,select:focus{border-color:var(--brand);box-shadow:0 0 0 3px #4f46e53
 .btn{width:100%;padding:13px;border:0;border-radius:14px;background:var(--brand);color:#fff;font-size:16px;font-weight:700;margin-top:8px}
 .btn.gray{background:var(--soft);color:var(--text);font-weight:600}
 .btn.red{background:var(--exp)}
-dialog{border:0;border-radius:24px;width:94%;max-width:440px;padding:18px;background:var(--card);color:var(--text);max-height:92vh}
+dialog{border:0;border-radius:24px;width:94%;max-width:440px;padding:14px;background:var(--card);color:var(--text);max-height:92vh;max-height:92dvh}
 dialog[open]{animation:pop .22s ease}
 dialog::backdrop{background:#0f172a80;backdrop-filter:blur(3px)}
 @keyframes pop{from{opacity:0;transform:translateY(16px) scale(.98)}to{opacity:1;transform:none}}
-.bigamt{font-size:34px;font-weight:800;text-align:center;border:0;background:transparent;padding:6px}
+.bigamt{font-size:32px;font-weight:800;text-align:center;border:0;background:transparent;padding:2px;margin:0}
 .bigamt:focus{box-shadow:none}
-.calc{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:4px 0 8px}
-.calc button{border:0;border-radius:12px;padding:9px 0;font-size:20px;font-weight:700;background:var(--soft);color:var(--brand)}
+.calc{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:2px 0 6px}
+.calc button{border:0;border-radius:12px;padding:6px 0;font-size:18px;font-weight:700;background:var(--soft);color:var(--brand)}
 @media (prefers-color-scheme:dark){.calc button{color:#a5b4fc}}
-.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0}
-.chip{border:2px solid transparent;border-radius:14px;padding:9px 2px;text-align:center;font-size:12px;cursor:pointer;font-weight:600;transition:.15s}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:6px 0}
+.chip{border:2px solid transparent;border-radius:14px;padding:5px 1px;text-align:center;font-size:11px;line-height:1.3;cursor:pointer;font-weight:600;transition:.15s}
 .chip.on{border-color:var(--brand);transform:scale(1.04)}
-.chip span{display:block;font-size:24px}
+.chip span{display:block;font-size:20px}
 .emo{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;font-size:22px;text-align:center}
 .emo div{padding:4px;border-radius:8px;cursor:pointer}.emo div.on{background:var(--brandSoft)}
 .bar{height:8px;border-radius:6px;background:var(--soft);overflow:hidden;margin-top:6px}
@@ -168,9 +168,9 @@ dialog::backdrop{background:#0f172a80;backdrop-filter:blur(3px)}
 <div id="toast" class="toast"></div>
 
 <dialog id="dTx">
-  <h3 id="txTitle" style="margin:0 0 4px;text-align:center"></h3>
+  <h3 id="txTitle" style="margin:0;text-align:center;font-size:16px"></h3>
   <input id="txAmt" class="bigamt" type="text" inputmode="decimal" autocomplete="off" placeholder="0 ج">
-  <div id="calcRes" class="muted" style="text-align:center;min-height:18px"></div>
+  <div id="calcRes" class="muted" style="text-align:center;min-height:16px;margin-top:-4px"></div>
   <div class="calc">
     <button type="button" onclick="calcKey('+')">+</button>
     <button type="button" onclick="calcKey('-')">−</button>
@@ -179,18 +179,18 @@ dialog::backdrop{background:#0f172a80;backdrop-filter:blur(3px)}
     <button type="button" onclick="calcKey('=')">=</button>
     <button type="button" onclick="calcKey('del')">⌫</button>
   </div>
+  <input id="txNote" placeholder="📝 ملاحظة (اختياري)" style="margin:0 0 4px">
   <div id="txCats"></div>
   <div id="txPeople" class="row">
     <label class="sp">من<select id="txFrom"></select></label>
     <label class="sp">إلى<select id="txTo"></select></label>
   </div>
-  <input id="txNote" placeholder="ملاحظة (اختياري)">
-  <input id="txDate" type="datetime-local">
-  <label id="txCycWrap" class="row" style="margin:6px 0"><input id="txCyc" type="checkbox" style="width:auto;margin:0"> 🔄 بداية دورة جديدة من تاريخ العملية دي (مرتب)</label>
-  <button class="btn" id="txSave" onclick="saveTx()">حفظ</button>
+  <label id="txCycWrap" class="row" style="margin:6px 0;font-size:13px"><input id="txCyc" type="checkbox" style="width:auto;margin:0"> 🔄 بداية دورة جديدة من تاريخ العملية دي (مرتب)</label>
+  <input id="txDate" type="datetime-local" style="padding:8px 10px;font-size:14px;margin:4px 0">
   <div class="row">
-    <button class="btn gray hide" id="txDel" onclick="delTx()">🗑 حذف</button>
-    <button class="btn gray" onclick="dTx.close()">إلغاء</button>
+    <button class="btn" id="txSave" onclick="saveTx()" style="flex:2">حفظ</button>
+    <button class="btn gray hide" id="txDel" onclick="delTx()" style="flex:1">🗑</button>
+    <button class="btn gray" onclick="dTx.close()" style="flex:1">إلغاء</button>
   </div>
 </dialog>
 
@@ -529,7 +529,11 @@ function calcKey(k) {
   calcPreview(); i.focus();
 }
 $('txAmt').oninput = calcPreview;
-$('txAmt').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); calcKey('='); } };
+// Enter في المبلغ: يحسب وينقل للملاحظة. Enter في الملاحظة: يقفل الكيبورد عشان التصنيفات تبان
+$('txAmt').setAttribute('enterkeyhint', 'next');
+$('txNote').setAttribute('enterkeyhint', 'done');
+$('txAmt').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); const v = calc($('txAmt').value); if (!isNaN(v)) $('txAmt').value = v; calcPreview(); $('txNote').focus(); } };
+$('txNote').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); $('txNote').blur(); } };
 
 async function saveTx() {
   const amount = calc($('txAmt').value);
