@@ -2,46 +2,99 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#4f46e5">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 <title>مصاريف البيت</title>
 <style>
-*{box-sizing:border-box;font-family:system-ui,"Segoe UI",Tahoma,sans-serif}
-body{margin:0;background:#f1f5f9;color:#0f172a;padding-bottom:90px}
-header{background:#4f46e5;color:#fff;padding:20px 16px 28px;border-radius:0 0 24px 24px}
-header small{opacity:.8}
-.bal{font-size:38px;font-weight:700;margin:6px 0}
+:root{
+  --bg:#f1f5f9;--card:#fff;--text:#0f172a;--muted:#64748b;--line:#eef2f7;--soft:#f1f5f9;--chip:#f8fafc;
+  --brand:#4f46e5;--brand2:#7c3aed;--brandSoft:#e0e7ff;--exp:#e11d48;--inc:#16a34a;--tr:#0891b2;
+  --shadow:0 1px 2px #0f172a0d,0 4px 16px #0f172a0f;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0b1020;--card:#151b2e;--text:#e5e7eb;--muted:#94a3b8;--line:#232b42;--soft:#1e2640;--chip:#1b2238;
+    --brandSoft:#2a2f5a;--exp:#fb7185;--inc:#4ade80;--tr:#22d3ee;--shadow:0 1px 2px #0006,0 4px 16px #0005}
+}
+*{box-sizing:border-box;font-family:"Cairo",system-ui,"Segoe UI",Tahoma,sans-serif;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--text);padding-bottom:calc(150px + env(safe-area-inset-bottom))}
+button{cursor:pointer;font:inherit;color:inherit}
+button:active{transform:scale(.97)}
+header{background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;padding:18px 16px 22px;border-radius:0 0 28px 28px;box-shadow:0 8px 24px #4f46e540}
+header small{opacity:.85}
+.bal{font-size:40px;font-weight:800;margin:2px 0;letter-spacing:-.5px}
 .row{display:flex;gap:8px;align-items:center}
-.sp{flex:1}
-.card{background:#fff;border-radius:16px;padding:14px;margin:12px;box-shadow:0 1px 3px #0001}
-.tabs{display:flex;gap:6px;margin:12px}
-.tabs button{flex:1;padding:10px;border:0;border-radius:12px;background:#e2e8f0;font-size:15px}
-.tabs button.on{background:#4f46e5;color:#fff}
-.tx{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #f1f5f9}
-.ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:22px;flex:none}
+.sp{flex:1;min-width:0}
+.card{background:var(--card);border-radius:20px;padding:14px 16px;margin:14px 12px;box-shadow:var(--shadow)}
+.ghost{background:#ffffff26;border:1px solid #ffffff40;color:#fff;border-radius:999px;padding:5px 12px;font-size:13px}
+.minor{display:flex;gap:8px;margin-top:12px}
+.minor button{flex:1;background:#ffffff1f;border:1px solid #ffffff33;color:#fff;border-radius:12px;padding:7px;font-size:13px;font-weight:600}
+.people{display:flex;gap:8px;margin-top:14px}
+.pcard{flex:1;min-width:0;background:#ffffff1f;border:1px solid #ffffff2e;border-radius:16px;padding:8px 10px;display:flex;align-items:center;gap:8px}
+.pcard b{display:block;font-size:17px}
+.av{width:40px;height:40px;border-radius:50%;flex:none;display:block;box-shadow:0 0 0 2px #fff8}
+.av.sm{width:22px;height:22px;box-shadow:none;display:inline-block;vertical-align:middle}
+.av.md{width:32px;height:32px;box-shadow:none}
+.tx{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.tx:last-child{border-bottom:0}
+.ic{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:22px;flex:none}
 .amt{font-weight:700;white-space:nowrap}
-.exp{color:#dc2626}.inc{color:#16a34a}
-.muted{color:#64748b;font-size:12px}
-.fab{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);display:flex;gap:10px}
-.fab button{border:0;border-radius:30px;padding:14px 16px;font-size:15px;white-space:nowrap;color:#fff;box-shadow:0 4px 12px #0003}
-input,select,textarea{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:12px;font-size:16px;margin:6px 0}
-.btn{width:100%;padding:13px;border:0;border-radius:12px;background:#4f46e5;color:#fff;font-size:16px;margin-top:8px}
-.btn.gray{background:#e2e8f0;color:#0f172a}
-dialog{border:0;border-radius:20px;width:92%;max-width:420px;padding:18px}
-dialog::backdrop{background:#0006}
+.exp{color:var(--exp)}.inc{color:var(--inc)}
+.muted{color:var(--muted);font-size:12px}
+input,select,textarea{width:100%;padding:12px;border:1px solid var(--line);background:var(--chip);color:var(--text);border-radius:14px;font-size:16px;margin:6px 0;outline:none}
+input:focus,select:focus{border-color:var(--brand);box-shadow:0 0 0 3px #4f46e533}
+.btn{width:100%;padding:13px;border:0;border-radius:14px;background:var(--brand);color:#fff;font-size:16px;font-weight:700;margin-top:8px}
+.btn.gray{background:var(--soft);color:var(--text);font-weight:600}
+.btn.red{background:var(--exp)}
+dialog{border:0;border-radius:24px;width:94%;max-width:440px;padding:18px;background:var(--card);color:var(--text);max-height:92vh}
+dialog[open]{animation:pop .22s ease}
+dialog::backdrop{background:#0f172a80;backdrop-filter:blur(3px)}
+@keyframes pop{from{opacity:0;transform:translateY(16px) scale(.98)}to{opacity:1;transform:none}}
+.bigamt{font-size:34px;font-weight:800;text-align:center;border:0;background:transparent;padding:6px}
+.bigamt:focus{box-shadow:none}
 .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0}
-.chip{border:2px solid transparent;border-radius:12px;padding:8px 2px;text-align:center;font-size:12px;cursor:pointer;background:#f8fafc}
-.chip.on{border-color:#4f46e5}
-.chip span{display:block;font-size:22px}
+.chip{border:2px solid transparent;border-radius:14px;padding:9px 2px;text-align:center;font-size:12px;cursor:pointer;font-weight:600;transition:.15s}
+.chip.on{border-color:var(--brand);transform:scale(1.04)}
+.chip span{display:block;font-size:24px}
 .emo{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;font-size:22px;text-align:center}
-.emo div{padding:4px;border-radius:8px;cursor:pointer}.emo div.on{background:#c7d2fe}
-.bar{height:10px;border-radius:6px;background:#e2e8f0;overflow:hidden;margin-top:4px}
-.bar i{display:block;height:100%}
+.emo div{padding:4px;border-radius:8px;cursor:pointer}.emo div.on{background:var(--brandSoft)}
+.bar{height:8px;border-radius:6px;background:var(--soft);overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;border-radius:6px}
 .hide{display:none!important}
-.cyc{margin:14px 0 4px;padding:8px;border-radius:10px;background:#4f46e5;color:#fff;text-align:center;font-weight:700;font-size:14px}
-.day{font-weight:700;color:#4f46e5;font-size:14px;padding:14px 0 4px;border-bottom:2px solid #e0e7ff}
+.cyc{margin:14px 0 4px;padding:8px;border-radius:12px;background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;text-align:center;font-weight:700;font-size:14px}
+.day{font-weight:700;color:var(--brand);font-size:13px;padding:14px 0 4px}
+@media (prefers-color-scheme:dark){.day{color:#a5b4fc}}
+/* الشريط السفلي */
+.dock{position:fixed;bottom:0;left:0;right:0;background:var(--card);box-shadow:0 -4px 20px #0f172a1a;padding:10px 12px calc(6px + env(safe-area-inset-bottom));border-radius:22px 22px 0 0;z-index:5}
+.expbtn{width:100%;border:0;border-radius:16px;padding:14px;font-size:18px;font-weight:800;color:#fff;background:linear-gradient(135deg,#f43f5e,#e11d48);box-shadow:0 6px 16px #e11d4855}
+.nav{display:flex;margin-top:6px}
+.nav button{flex:1;border:0;background:none;padding:6px 0 2px;font-size:12px;color:var(--muted);font-weight:600}
+.nav button span{display:block;font-size:20px;filter:grayscale(1);opacity:.6}
+.nav button.on{color:var(--brand)}
+.nav button.on span{filter:none;opacity:1}
+@media (prefers-color-scheme:dark){.nav button.on{color:#a5b4fc}}
+/* التقرير */
+.donut{width:170px;height:170px;border-radius:50%;margin:8px auto 4px;display:grid;place-items:center}
+.donut div{width:112px;height:112px;border-radius:50%;background:var(--card);display:grid;place-items:center;text-align:center;line-height:1.3}
+.crow{padding:10px 0;border-bottom:1px solid var(--line)}
+.chead{cursor:pointer}
+.chev{transition:.2s;color:var(--muted);font-size:12px}
+.crow.open .chev{transform:rotate(-90deg)}
+.citems{display:none;margin:8px 0 0;padding:0 10px;background:var(--chip);border-radius:14px}
+.crow.open .citems{display:block;animation:pop .2s ease}
+.stat{display:flex;align-items:center;padding:9px 0}
+.stat b{font-weight:700}
+.toast{position:fixed;top:16px;left:50%;transform:translate(-50%,-80px);background:#0f172a;color:#fff;padding:10px 18px;border-radius:999px;font-weight:600;z-index:99;transition:.3s;box-shadow:0 8px 24px #0004;white-space:nowrap}
+.toast.show{transform:translate(-50%,0)}
+.toast.bad{background:#e11d48}
+.search{display:flex;gap:8px;align-items:center}
+.search input{margin:0}
+.clr{border:0;border-radius:12px;padding:9px 12px;background:var(--soft);white-space:nowrap}
+#tabs>section{animation:pop .2s ease}
 </style>
 </head>
 <body>
@@ -58,54 +111,62 @@ dialog::backdrop{background:#0006}
 <main id="app" class="hide">
   <header>
     <div class="row"><small>الرصيد الحالي</small><span class="sp"></span>
-      <small id="who"></small>&nbsp;<button onclick="sb.auth.signOut()" style="background:#fff3;border:0;color:#fff;border-radius:8px;padding:4px 8px">خروج</button></div>
+      <span id="who"></span><button class="ghost" onclick="sb.auth.signOut()">خروج</button></div>
     <div class="bal" id="bal">0</div>
     <div class="row"><small><span id="plabel">هذا الشهر</span>: دخل <b id="mi">0</b> · مصروف <b id="me">0</b></small></div>
-    <div class="row" id="per" style="margin-top:12px;flex-wrap:wrap"></div>
+    <div class="people" id="per"></div>
+    <div class="minor">
+      <button onclick="openTx('income')">＋ إضافة فلوس</button>
+      <button onclick="openTx('transfer')">⇄ تحويل</button>
+    </div>
   </header>
 
-  <div class="tabs">
-    <button class="on" data-t="list">العمليات</button>
-    <button data-t="rep">التقرير</button>
-    <button data-t="cats">التصنيفات</button>
-  </div>
-
-  <div id="t-list" class="card">
-    <div class="row">
-      <input id="day" type="date" style="width:auto">
+  <div id="tabs">
+  <section id="t-list" class="card">
+    <div class="search">
+      <input id="q" type="search" placeholder="🔍 بحث بالملاحظة أو التصنيف أو الاسم">
+    </div>
+    <div class="row" style="margin-top:8px">
+      <input id="day" type="date" style="width:auto;margin:0">
       <span class="sp"></span>
-      <button id="dayClr" class="hide" style="border:0;border-radius:10px;padding:8px 12px;background:#e2e8f0">عرض الكل ✕</button>
+      <button id="dayClr" class="clr hide">عرض الكل ✕</button>
     </div>
     <div id="txlist"></div>
-  </div>
-  <div id="t-rep" class="card hide">
+  </section>
+  <section id="t-rep" class="card hide">
     <div class="row">
       <select id="cyc" class="hide" style="width:auto;flex:1"></select>
       <input id="month" type="month" style="width:auto">
     </div>
     <div id="rep"></div>
-    <hr>
+    <hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
     <div class="row">
       <input id="cycAt" type="datetime-local" style="flex:1">
-      <button onclick="addCycle()" style="border:0;border-radius:12px;padding:12px;background:#4f46e5;color:#fff;white-space:nowrap">🔄 بداية دورة جديدة</button>
+      <button onclick="addCycle()" class="btn" style="width:auto;margin:0;padding:12px;white-space:nowrap">🔄 دورة جديدة</button>
     </div>
     <button id="cycDel" class="btn gray hide" onclick="delCycle()">حذف بداية الدورة المختارة</button>
-  </div>
-  <div id="t-cats" class="card hide">
+  </section>
+  <section id="t-cats" class="card hide">
     <div id="catlist"></div>
     <button class="btn" onclick="openCat()">+ تصنيف جديد</button>
+  </section>
   </div>
 
-  <div class="fab">
-    <button style="background:#dc2626" onclick="openTx('expense')">− مصروف</button>
-    <button style="background:#16a34a" onclick="openTx('income')">+ إضافة فلوس</button>
-    <button style="background:#0891b2" onclick="openTx('transfer')">⇄ تحويل</button>
+  <div class="dock">
+    <button class="expbtn" onclick="openTx('expense')">− إضافة مصروف</button>
+    <nav class="nav">
+      <button class="on" data-t="list"><span>📋</span>العمليات</button>
+      <button data-t="rep"><span>📊</span>التقرير</button>
+      <button data-t="cats"><span>🏷️</span>التصنيفات</button>
+    </nav>
   </div>
 </main>
 
+<div id="toast" class="toast"></div>
+
 <dialog id="dTx">
-  <h3 id="txTitle"></h3>
-  <input id="txAmt" type="number" inputmode="decimal" placeholder="المبلغ">
+  <h3 id="txTitle" style="margin:0 0 4px;text-align:center"></h3>
+  <input id="txAmt" class="bigamt" type="number" inputmode="decimal" placeholder="0 ج">
   <div id="txCats"></div>
   <div id="txPeople" class="row">
     <label class="sp">من<select id="txFrom"></select></label>
@@ -114,20 +175,24 @@ dialog::backdrop{background:#0006}
   <input id="txNote" placeholder="ملاحظة (اختياري)">
   <input id="txDate" type="datetime-local">
   <label id="txCycWrap" class="row" style="margin:6px 0"><input id="txCyc" type="checkbox" style="width:auto;margin:0"> 🔄 بداية دورة جديدة من تاريخ العملية دي (مرتب)</label>
-  <button class="btn" onclick="saveTx()">حفظ</button>
-  <button class="btn gray hide" id="txDel" onclick="delTx()">حذف</button>
-  <button class="btn gray" onclick="dTx.close()">إلغاء</button>
+  <button class="btn" id="txSave" onclick="saveTx()">حفظ</button>
+  <div class="row">
+    <button class="btn gray hide" id="txDel" onclick="delTx()">🗑 حذف</button>
+    <button class="btn gray" onclick="dTx.close()">إلغاء</button>
+  </div>
 </dialog>
 
 <dialog id="dCat">
-  <h3 id="catTitle">تصنيف</h3>
+  <h3 id="catTitle" style="margin-top:0">تصنيف</h3>
   <input id="catName" placeholder="اسم التصنيف">
   <div class="row">اللون <input id="catColor" type="color" value="#4f46e5" style="height:44px"></div>
   <div class="emo" id="emo"></div>
   <input id="catIcon" placeholder="أو اكتب أي إيموجي" maxlength="4">
   <button class="btn" onclick="saveCat()">حفظ</button>
-  <button class="btn gray hide" id="catDel" onclick="delCat()">حذف</button>
-  <button class="btn gray" onclick="dCat.close()">إلغاء</button>
+  <div class="row">
+    <button class="btn gray hide" id="catDel" onclick="delCat()">🗑 حذف</button>
+    <button class="btn gray" onclick="dCat.close()">إلغاء</button>
+  </div>
 </dialog>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -141,10 +206,50 @@ const $ = id => document.getElementById(id);
 const fmt = n => Number(n).toLocaleString('ar-EG', {maximumFractionDigits: 2}) + ' ج';
 const EMO = '🍔🛒🚕⛽💡💧🔥📱🏠💊👶🎓👗🎁🍽️☕🚌✈️🎬💇🐾🔧🧾💳🏦💼📦❤️🎮📚🧴🥖'.match(/\p{Extended_Pictographic}️?/gu);
 let cats = [], txs = [], people = [], cycles = [], cur = {}, user = null;
+const openCats = new Set(); // التصنيفات المفتوحة في التقرير
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const catOf = id => cats.find(c => c.id === id) || {name: 'بدون تصنيف', color: '#94a3b8', icon: '•'};
 const nameOf = e => (e || '').split('@')[0];
+
+// ---- الأفاتار الكرتوني ----
+const AV_NOOR = `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><circle cx="32" cy="32" r="32" fill="#fce7f3"/>
+<path d="M14 64c1-9 8-14 18-14s17 5 18 14z" fill="#1f2937"/>
+<path d="M32 9C18 9 11 19 11 32c0 9 3 16 7 21 4 5 9 8 14 8s10-3 14-8c4-5 7-12 7-21 0-13-7-23-21-23z" fill="#f4a08a"/>
+<path d="M16 50c4 6 10 10 16 10s12-4 16-10c-3 8-9 12-16 12s-13-4-16-12z" fill="#e8856f"/>
+<ellipse cx="32" cy="34" rx="11.5" ry="13.5" fill="#f7d7c4"/>
+<path d="M19.5 31c0-9 5.5-14 12.5-14s12.5 5 12.5 14c-3-5.5-7-8.5-12.5-8.5S22.5 25.5 19.5 31z" fill="#f8fafc"/>
+<path d="M23.5 29.5q3-1.8 6 0M34.5 29.5q3-1.8 6 0" stroke="#5b3a29" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+<ellipse cx="26.5" cy="33" rx="3" ry="2.1" fill="#fff"/><ellipse cx="37.5" cy="33" rx="3" ry="2.1" fill="#fff"/>
+<circle cx="26.5" cy="33" r="1.7" fill="#7f9c84"/><circle cx="37.5" cy="33" r="1.7" fill="#7f9c84"/>
+<circle cx="26.5" cy="33" r=".8" fill="#1f2937"/><circle cx="37.5" cy="33" r=".8" fill="#1f2937"/>
+<path d="M32 34.5v3.5" stroke="#e0a98f" stroke-width="1.1" stroke-linecap="round"/>
+<circle cx="24" cy="39" r="2.2" fill="#f9a8b8" opacity=".55"/><circle cx="40" cy="39" r="2.2" fill="#f9a8b8" opacity=".55"/>
+<path d="M28.5 41.5q3.5 2.6 7 0" stroke="#c2615a" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg>`;
+const AV_AHMED = `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><circle cx="32" cy="32" r="32" fill="#dbeafe"/>
+<path d="M10 64c2-11 10-16 22-16s20 5 22 16z" fill="#1e3a5f"/>
+<path d="M17 56h30M14 61h36M24 49v15M40 49v15" stroke="#5b7fa8" stroke-width=".9" opacity=".8"/>
+<path d="M27 50l5 5 5-5" fill="#16304f"/>
+<rect x="27" y="40" width="10" height="10" fill="#d9a27c"/>
+<circle cx="18.5" cy="32" r="3" fill="#e2ad87"/><circle cx="45.5" cy="32" r="3" fill="#e2ad87"/>
+<ellipse cx="32" cy="31" rx="13.5" ry="16" fill="#ecb990"/>
+<path d="M18 28c-2-11 5-18 14-18s16 6 14 18c-1.5-5-4-8-7-9-4 2-10 2-14 0-3 1-5.5 4-7 9z" fill="#141414"/>
+<path d="M18.6 32c0 11 6 17 13.4 17s13.4-6 13.4-17c-1.5 5-3 8-5.5 9.5-2-2.5-4.8-3.5-7.9-3.5s-5.9 1-7.9 3.5c-2.5-1.5-4-4.5-5.5-9.5z" fill="#2a2420" opacity=".88"/>
+<path d="M21.5 24.5q3.8-2.8 8-.8M34.5 23.7q4.2-2 8 .8" stroke="#111" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+<path d="M22.5 29.5q3-2.2 6 0M35.5 29.5q3-2.2 6 0" stroke="#3b2416" stroke-width="1.9" fill="none" stroke-linecap="round"/>
+<path d="M32 29v6.5q-1.8.8-2.6-.2" stroke="#c98d68" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+<path d="M25.5 40q6.5 6.5 13 0z" fill="#fff" stroke="#6b2b2b" stroke-width="1"/></svg>`;
+const AV_OTHER = `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><circle cx="32" cy="32" r="32" fill="#e2e8f0"/><circle cx="32" cy="26" r="11" fill="#94a3b8"/><path d="M12 58c3-12 11-17 20-17s17 5 20 17z" fill="#94a3b8"/></svg>`;
+const avSvg = e => /nou?r|noor/i.test(e || '') ? AV_NOOR : /ahm|a7m/i.test(e || '') ? AV_AHMED
+  : (people.length === 2 && people.some(p => /nou?r|noor/i.test(p))) ? AV_AHMED : AV_OTHER;
+const av = (e, cls = '') => `<span class="av ${cls}">${avSvg(e)}</span>`;
+
+// ---- رسائل صغيرة ----
+let toastT;
+function toast(msg, bad) {
+  const t = $('toast'); t.textContent = msg; t.className = 'toast show' + (bad ? ' bad' : '');
+  clearTimeout(toastT); toastT = setTimeout(() => t.className = 'toast' + (bad ? ' bad' : ''), 2200);
+}
 
 // ---- Auth ----
 async function signIn() {
@@ -161,7 +266,7 @@ sb.auth.onAuthStateChange((_e, s) => {
   user = s?.user || null;
   $('login').classList.toggle('hide', !!user);
   $('app').classList.toggle('hide', !user);
-  if (user) { $('who').textContent = nameOf(user.email); load(); }
+  if (user) load();
 });
 
 // ---- Data ----
@@ -192,6 +297,7 @@ async function loadAllTx() {
 sb.channel('db').on('postgres_changes', {event: '*', schema: 'public'}, () => user && load()).subscribe();
 
 function render() {
+  $('who').innerHTML = av(user.email, 'sm') + ' <small>' + esc(nameOf(user.email)) + '</small>';
   const bal = txs.reduce((s, t) => s + (t.kind === 'income' ? 1 : -1) * t.amount, 0);
   $('bal').textContent = fmt(bal);
   $('bal').style.color = bal < 0 ? '#fecaca' : '#fff';
@@ -204,9 +310,8 @@ function render() {
     else per[t.user_email] = (per[t.user_email] || 0) + (t.kind === 'income' ? a : -a);
   });
   $('per').innerHTML = Object.entries(per).map(([e, v]) =>
-    `<div style="flex:1;min-width:120px;background:#fff2;border-radius:12px;padding:8px 10px">
-      <small>👤 ${esc(nameOf(e))}${e === user.email ? ' (أنا)' : ''}</small>
-      <div style="font-weight:700;font-size:18px;color:${v < 0 ? '#fecaca' : '#fff'}">${fmt(v)}</div></div>`).join('');
+    `<div class="pcard">${av(e)}<div class="sp"><small>${esc(nameOf(e))}${e === user.email ? ' (أنا)' : ''}</small>
+      <b style="color:${v < 0 ? '#fecaca' : '#fff'}">${fmt(v)}</b></div></div>`).join('');
   const cr = curRange(), mt = txs.filter(t => inRange(t, cr));
   $('plabel').textContent = cycles.length ? 'الدورة الحالية' : 'هذا الشهر';
   $('mi').textContent = fmt(mt.filter(t => t.kind === 'income').reduce((s, t) => s + +t.amount, 0));
@@ -214,51 +319,58 @@ function render() {
 
   renderList();
   $('catlist').innerHTML = cats.map(c => `<div class="tx" onclick="openCat(${c.id})">
-    <div class="ic" style="background:${c.color}33">${esc(c.icon)}</div><b class="sp">${esc(c.name)}</b>
+    <div class="ic" style="background:${c.color}2e">${esc(c.icon)}</div><b class="sp">${esc(c.name)}</b>
     <span style="width:18px;height:18px;border-radius:50%;background:${c.color}"></span></div>`).join('');
   renderRep();
 }
 
-// ---- قائمة العمليات مجمعة باليوم + فلتر يوم (الفلتر في الذاكرة بس، بيرجع فاضي عند الخروج) ----
+// ---- قائمة العمليات مجمعة باليوم + فلتر يوم وبحث (في الذاكرة بس، بيرجعوا فاضيين عند الخروج) ----
 const dayKey = t => localDT(new Date(t.created_at)).slice(0, 10);
-function clearDay() { $('day').value = ''; renderList(); }
+function clearDay() { $('day').value = ''; $('q').value = ''; renderList(); }
 $('day').onchange = () => renderList();
+$('q').oninput = () => renderList();
 $('dayClr').onclick = clearDay;
 document.addEventListener('visibilitychange', () => { if (document.hidden) clearDay(); });
 
+function txText(t) {
+  const c = t.kind === 'income' ? 'إضافة فلوس' : t.kind === 'transfer' ? 'تحويل' : catOf(t.category_id).name;
+  return [c, t.note, nameOf(t.user_email), nameOf(t.to_email), t.amount].join(' ').toLowerCase();
+}
 function renderList() {
-  const day = $('day').value;
-  $('dayClr').classList.toggle('hide', !day);
-  const list = day ? txs.filter(t => dayKey(t) === day) : txs.slice(0, 300);
-  // فواصل الدورات: الفاصل بيتحط فوق عمليات الدورة (القائمة من الأحدث للأقدم)
-  const cs = day ? cycles.filter(c => localDT(new Date(c.start_at)).slice(0, 10) === day) : cycles;
+  const day = $('day').value, q = $('q').value.trim().toLowerCase();
+  $('dayClr').classList.toggle('hide', !day && !q);
+  let list = day ? txs.filter(t => dayKey(t) === day) : txs;
+  if (q) list = list.filter(t => txText(t).includes(q));
+  const full = !!(day || q) || txs.length <= 300;
+  list = list.slice(0, 300);
+  // فواصل الدورات: الفاصل بيتحط فوق عمليات الدورة (القائمة من الأحدث للأقدم) — مش بتظهر وقت البحث
+  const cs = q ? [] : day ? cycles.filter(c => localDT(new Date(c.start_at)).slice(0, 10) === day) : cycles;
   let last = '', ci = 0, html = '';
   const sep = c => `<div class="cyc">🔄 بداية دورة جديدة — ${new Date(c.start_at).toLocaleDateString('ar-EG', {day: 'numeric', month: 'long', year: 'numeric'})}</div>`;
   list.forEach(t => {
     const d = new Date(t.created_at);
-    // الدورات اللي بدأت بعد العملية دي يبقى فاصلها قبلها (تحت عمليات الدورة الأحدث)
     while (ci < cs.length && new Date(cs[ci].start_at) > d) { html += sep(cs[ci++]); last = ''; }
     const k = dayKey(t);
     if (k !== last) html += `<div class="day">📅 ${d.toLocaleDateString('ar-EG', {weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'})}</div>`;
     last = k;
     html += txRow(t);
   });
-  // فاصل الدورة اللي بدأت قبل آخر عملية معروضة (لو القائمة مش مقطوعة)
-  if (ci < cs.length && (day || txs.length <= 300)) html += sep(cs[ci]);
-  $('txlist').innerHTML = html || `<p class="muted">${day ? 'مفيش عمليات في اليوم ده.' : 'لسه مفيش عمليات. ابدأ بـ "إضافة فلوس".'}</p>`;
+  if (ci < cs.length && full) html += sep(cs[ci]);
+  $('txlist').innerHTML = html || `<p class="muted" style="text-align:center;padding:20px 0">${q ? 'مفيش نتايج للبحث ده.' : day ? 'مفيش عمليات في اليوم ده.' : 'لسه مفيش عمليات. ابدأ بـ "إضافة فلوس".'}</p>`;
 }
 
-function txRow(t) {
+function txRow(t, withDate) {
     const tr = t.kind === 'transfer';
     const c = t.kind === 'income' ? {icon: '💵', color: '#16a34a', name: 'إضافة فلوس'}
       : tr ? {icon: '⇄', color: '#0891b2', name: 'تحويل'} : catOf(t.category_id);
     const d = new Date(t.created_at);
-    const who = tr ? `${esc(nameOf(t.user_email))} ← ${esc(nameOf(t.to_email))}` : esc(nameOf(t.user_email));
+    const who = tr ? `${av(t.user_email, 'sm')} ${esc(nameOf(t.user_email))} ← ${av(t.to_email, 'sm')} ${esc(nameOf(t.to_email))}` : `${av(t.user_email, 'sm')} ${esc(nameOf(t.user_email))}`;
+    const when = withDate ? d.toLocaleDateString('ar-EG', {day: 'numeric', month: 'short'}) + ' · ' : '';
     return `<div class="tx" onclick="openTx('${t.kind}',${t.id})">
       <div class="ic" style="background:${c.color}22">${esc(c.icon)}</div>
       <div class="sp"><b>${esc(c.name)}</b>${t.note ? ' · ' + esc(t.note) : ''}
-        <div class="muted">${who} · ${d.toLocaleTimeString('ar-EG', {hour: '2-digit', minute: '2-digit'})}</div></div>
-      <div class="amt ${t.kind === 'income' ? 'inc' : tr ? '' : 'exp'}" ${tr ? 'style="color:#0891b2"' : ''}>${t.kind === 'income' ? '+' : tr ? '' : '−'}${fmt(t.amount)}</div></div>`;
+        <div class="muted">${who} · ${when}${d.toLocaleTimeString('ar-EG', {hour: '2-digit', minute: '2-digit'})}</div></div>
+      <div class="amt ${t.kind === 'income' ? 'inc' : tr ? '' : 'exp'}" ${tr ? 'style="color:var(--tr)"' : ''}>${t.kind === 'income' ? '+' : tr ? '' : '−'}${fmt(t.amount)}</div></div>`;
 }
 
 // ---- الدورات ----
@@ -291,46 +403,68 @@ async function addCycle(at) {
   const iso = new Date(at || $('cycAt').value).toISOString();
   if (cycles.some(c => new Date(c.start_at).toISOString() === iso)) return;
   const {error} = await sb.from('cycles').insert({start_at: iso});
-  if (error) return alert(error.message);
-  $('cycAt').value = ''; $('cyc').value = ''; load();
+  if (error) return toast(error.message, true);
+  $('cycAt').value = ''; $('cyc').value = ''; toast('✓ بدأت دورة جديدة'); load();
 }
 async function delCycle() {
   const c = cycles.find(c => c.id == $('cyc').value) || cycles[0];
   if (!c || !confirm(`تحذف بداية الدورة اللي بتبدأ ${fd(new Date(c.start_at))}؟ عملياتها هتنضم للدورة اللي قبلها.`)) return;
-  await sb.from('cycles').delete().eq('id', c.id); $('cyc').value = ''; load();
+  await sb.from('cycles').delete().eq('id', c.id); $('cyc').value = ''; toast('✓ اتحذفت'); load();
 }
 
+function toggleCat(k) {
+  openCats.has(k) ? openCats.delete(k) : openCats.add(k);
+  document.querySelector(`.crow[data-k="${k}"]`)?.classList.toggle('open', openCats.has(k));
+}
 function renderRep() {
   fillCycles();
   const r = repRange(), inR = txs.filter(t => inRange(t, r));
   const ex = inR.filter(t => t.kind === 'expense');
   const inc = inR.filter(t => t.kind === 'income').reduce((s, t) => s + +t.amount, 0);
   const tot = ex.reduce((s, t) => s + +t.amount, 0);
-  const by = {}, byU = {};
-  ex.forEach(t => { by[t.category_id] = (by[t.category_id] || 0) + +t.amount; byU[t.user_email] = (byU[t.user_email] || 0) + +t.amount; });
-  const rows = Object.entries(by).sort((a, b) => b[1] - a[1]).map(([id, v]) => {
-    const c = catOf(+id || null);
-    return `<div style="margin:10px 0"><div class="row">${esc(c.icon)} <b>${esc(c.name)}</b><span class="sp"></span>${fmt(v)} <span class="muted">(${Math.round(v / tot * 100)}%)</span></div>
-      <div class="bar"><i style="width:${v / tot * 100}%;background:${c.color}"></i></div></div>`;
+  const by = {}, byU = {}, items = {};
+  ex.forEach(t => {
+    const k = t.category_id ?? 0;
+    by[k] = (by[k] || 0) + +t.amount; (items[k] = items[k] || []).push(t);
+    byU[t.user_email] = (byU[t.user_email] || 0) + +t.amount;
+  });
+  const sorted = Object.entries(by).sort((a, b) => b[1] - a[1]);
+  // الدونات
+  let acc = 0;
+  const stops = sorted.map(([id, v]) => { const c = catOf(+id || null), a = acc; acc += v / tot * 100; return `${c.color} ${a}% ${acc}%`; }).join(',');
+  const donut = tot ? `<div class="donut" style="background:conic-gradient(${stops})"><div><span class="muted">إجمالي المصروف</span><b style="font-size:18px">${fmt(tot)}</b></div></div>` : '';
+  const rows = sorted.map(([id, v]) => {
+    const c = catOf(+id || null), list = items[id];
+    return `<div class="crow ${openCats.has(id) ? 'open' : ''}" data-k="${id}">
+      <div class="chead" onclick="toggleCat('${id}')">
+        <div class="row"><div class="ic" style="width:36px;height:36px;font-size:18px;background:${c.color}2e">${esc(c.icon)}</div>
+          <div class="sp"><b>${esc(c.name)}</b> <span class="muted">· ${list.length} بند</span></div>
+          <b>${fmt(v)}</b> <span class="muted">${Math.round(v / tot * 100)}%</span> <span class="chev">◀</span></div>
+        <div class="bar"><i style="width:${v / tot * 100}%;background:${c.color}"></i></div></div>
+      <div class="citems">${list.map(t => txRow(t, true)).join('')}</div></div>`;
   }).join('');
-  const users = Object.entries(byU).map(([e, v]) => `<div class="row"><span>👤 ${esc(nameOf(e))}</span><span class="sp"></span>${fmt(v)}</div>`).join('');
+  const users = Object.entries(byU).sort((a, b) => b[1] - a[1]).map(([e, v]) =>
+    `<div class="stat">${av(e, 'md')}&nbsp; <span class="sp">${esc(nameOf(e))}</span><b class="exp">${fmt(v)}</b>&nbsp;<span class="muted">${Math.round(v / tot * 100)}%</span></div>`).join('');
   // المرحّل = الرصيد الفعلي لحظة بداية الدورة (كل الدخل ناقص كل المصروف قبلها؛ التحويلات صافيها صفر)
   const carry = txs.filter(t => t.kind !== 'transfer' && new Date(t.created_at) < r.from)
     .reduce((s, t) => s + (t.kind === 'income' ? 1 : -1) * t.amount, 0);
   const left = carry + inc - tot;
-  const summary = `<div class="row" style="margin:10px 0"><b>مرحّل من ${cycles.length ? 'الدورة' : 'الشهر'} السابق${cycles.length ? 'ة' : ''}</b><span class="sp"></span><b class="${carry < 0 ? 'exp' : ''}">${fmt(carry)}</b></div>
-    <div class="row" style="margin:10px 0"><b>إجمالي الدخل</b><span class="sp"></span><b class="inc">${fmt(inc)}</b></div>
-    <div class="row" style="margin:10px 0"><b>إجمالي المصروف</b><span class="sp"></span><b class="exp">${fmt(tot)}</b></div>
-    <div class="row" style="margin:10px 0"><b>المتبقي</b><span class="sp"></span><b class="${left < 0 ? 'exp' : 'inc'}">${fmt(left)}</b></div>`;
-  $('rep').innerHTML = summary + (tot ? `<hr>${rows}<hr>${users}` : `<p class="muted">مفيش مصاريف في ${cycles.length ? 'الدورة' : 'الشهر'} ده.</p>`);
+  const summary = `<div class="stat"><span class="sp">↩️ مرحّل من ${cycles.length ? 'الدورة السابقة' : 'الشهر السابق'}</span><b class="${carry < 0 ? 'exp' : ''}">${fmt(carry)}</b></div>
+    <div class="stat"><span class="sp">💵 إجمالي الدخل</span><b class="inc">${fmt(inc)}</b></div>
+    <div class="stat"><span class="sp">🧾 إجمالي المصروف</span><b class="exp">${fmt(tot)}</b></div>
+    <div class="stat" style="border-top:1px dashed var(--line)"><span class="sp"><b>💰 المتبقي</b></span><b style="font-size:18px" class="${left < 0 ? 'exp' : 'inc'}">${fmt(left)}</b></div>`;
+  $('rep').innerHTML = summary + (tot
+    ? `${donut}<h4 style="margin:14px 0 2px">حسب التصنيف <span class="muted">(اضغط على التصنيف لعرض بنوده)</span></h4>${rows}<h4 style="margin:16px 0 2px">حسب الشخص</h4>${users}`
+    : `<p class="muted" style="text-align:center;padding:16px 0">مفيش مصاريف في ${cycles.length ? 'الدورة' : 'الشهر'} ده.</p>`);
 }
 $('month').onchange = renderRep;
 $('cyc').onchange = renderRep;
 
-document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
-  document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b));
+document.querySelectorAll('.nav button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.nav button').forEach(x => x.classList.toggle('on', x === b));
   ['list', 'rep', 'cats'].forEach(t => $('t-' + t).classList.toggle('hide', t !== b.dataset.t));
   if (b.dataset.t !== 'list') clearDay();
+  scrollTo({top: 0, behavior: 'smooth'});
 });
 
 // ---- Transactions ----
@@ -338,10 +472,12 @@ function localDT(d) { const z = new Date(d - d.getTimezoneOffset() * 6e4); retur
 function openTx(kind, id) {
   const t = id ? txs.find(x => x.id === id) : null;
   cur = {kind, id, cat: t?.category_id ?? cats[0]?.id};
-  $('txTitle').textContent = (id ? 'تعديل ' : '') + ({income: 'إضافة فلوس', expense: 'مصروف', transfer: 'تحويل'})[kind];
+  $('txTitle').textContent = (id ? 'تعديل ' : '') + ({income: '💵 إضافة فلوس', expense: '🧾 مصروف', transfer: '⇄ تحويل'})[kind];
+  $('txSave').className = 'btn' + (kind === 'expense' ? ' red' : '');
+  $('txAmt').style.color = kind === 'expense' ? 'var(--exp)' : kind === 'income' ? 'var(--inc)' : 'var(--tr)';
   $('txPeople').classList.toggle('hide', kind !== 'transfer');
   if (kind === 'transfer') {
-    if (people.length < 2) return alert('لازم يكون فيه شخصين على الأقل في allowed_users عشان التحويل');
+    if (people.length < 2) return toast('لازم يكون فيه شخصين على الأقل عشان التحويل', true);
     const from = t?.user_email ?? user.email, to = t?.to_email ?? people.find(e => e !== from);
     const opts = sel => people.map(e => `<option value="${esc(e)}" ${e === sel ? 'selected' : ''}>${esc(nameOf(e))}</option>`).join('');
     $('txFrom').innerHTML = opts(from); $('txTo').innerHTML = opts(to);
@@ -358,25 +494,27 @@ function openTx(kind, id) {
 }
 function drawTxCats() {
   $('txCats').innerHTML = '<div class="grid">' + cats.map(c =>
-    `<div class="chip ${c.id === cur.cat ? 'on' : ''}" style="background:${c.color}1a" onclick="cur.cat=${c.id};drawTxCats()"><span>${esc(c.icon)}</span>${esc(c.name)}</div>`).join('') + '</div>';
+    `<div class="chip ${c.id === cur.cat ? 'on' : ''}" style="background:${c.color}22" onclick="cur.cat=${c.id};drawTxCats()"><span>${esc(c.icon)}</span>${esc(c.name)}</div>`).join('') + '</div>';
 }
 async function saveTx() {
   const amount = parseFloat($('txAmt').value);
-  if (!(amount > 0)) return alert('اكتب مبلغ صحيح');
+  if (!(amount > 0)) return toast('اكتب مبلغ صحيح', true);
   const row = {kind: cur.kind, amount, note: $('txNote').value.trim() || null,
     category_id: cur.kind === 'expense' ? cur.cat : null, to_email: null, created_at: new Date($('txDate').value).toISOString()};
   if (cur.kind === 'transfer') {
     row.user_email = $('txFrom').value; row.to_email = $('txTo').value;
-    if (row.user_email === row.to_email) return alert('اختار شخصين مختلفين');
+    if (row.user_email === row.to_email) return toast('اختار شخصين مختلفين', true);
   }
+  $('txSave').disabled = true;
   const {error} = cur.id ? await sb.from('transactions').update(row).eq('id', cur.id) : await sb.from('transactions').insert(row);
-  if (error) return alert(error.message);
+  $('txSave').disabled = false;
+  if (error) return toast(error.message, true);
   if (cur.kind === 'income' && !cur.id && $('txCyc').checked) await addCycle(row.created_at);
-  $('dTx').close(); load();
+  $('dTx').close(); toast('✓ اتحفظ'); load();
 }
 async function delTx() {
   if (!confirm('تحذف العملية دي؟')) return;
-  await sb.from('transactions').delete().eq('id', cur.id); $('dTx').close(); load();
+  await sb.from('transactions').delete().eq('id', cur.id); $('dTx').close(); toast('✓ اتحذفت'); load();
 }
 
 // ---- Categories ----
@@ -396,14 +534,14 @@ function drawEmo() {
 $('catIcon').oninput = drawEmo;
 async function saveCat() {
   const row = {name: $('catName').value.trim(), color: $('catColor').value, icon: $('catIcon').value.trim() || '📦'};
-  if (!row.name) return alert('اكتب اسم التصنيف');
+  if (!row.name) return toast('اكتب اسم التصنيف', true);
   const {error} = cur.catId ? await sb.from('categories').update(row).eq('id', cur.catId) : await sb.from('categories').insert(row);
-  if (error) return alert(error.message);
-  $('dCat').close(); load();
+  if (error) return toast(error.message, true);
+  $('dCat').close(); toast('✓ اتحفظ'); load();
 }
 async function delCat() {
   if (!confirm('تحذف التصنيف؟ المصاريف اللي عليه هتفضل بس من غير تصنيف.')) return;
-  await sb.from('categories').delete().eq('id', cur.catId); $('dCat').close(); load();
+  await sb.from('categories').delete().eq('id', cur.catId); $('dCat').close(); toast('✓ اتحذف'); load();
 }
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
