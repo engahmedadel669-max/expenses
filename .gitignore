@@ -1,0 +1,7 @@
+# ملفات سرية — ممنوع ترفع (الـ repo عام)
+expenses-backup.json
+*.backup*.html
+*.json.bak
+CLAUDE.md
+import_data.sql
+*.lnk
