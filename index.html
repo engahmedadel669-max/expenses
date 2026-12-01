@@ -310,7 +310,8 @@ sb.channel('db').on('postgres_changes', {event: '*', schema: 'public'}, () => us
 
 function render() {
   $('who').innerHTML = av(user.email, 'sm') + ' <small>' + esc(nameOf(user.email)) + '</small>';
-  const bal = txs.reduce((s, t) => s + (t.kind === 'income' ? 1 : -1) * t.amount, 0);
+  // التحويل بين أفراد البيت مبيغيرش الرصيد الكلي
+  const bal = txs.reduce((s, t) => t.kind === 'transfer' ? s : s + (t.kind === 'income' ? 1 : -1) * t.amount, 0);
   $('bal').textContent = fmt(bal);
   $('bal').style.color = bal < 0 ? '#fecaca' : '#fff';
 
