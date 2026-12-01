@@ -33,6 +33,10 @@ header small{opacity:.85}
 .ghost{background:#ffffff26;border:1px solid #ffffff40;color:#fff;border-radius:999px;padding:5px 12px;font-size:13px}
 .minor{display:flex;gap:8px;margin-top:12px}
 .minor button{flex:1;background:#ffffff1f;border:1px solid #ffffff33;color:#fff;border-radius:12px;padding:7px;font-size:13px;font-weight:600}
+.hl{display:flex;gap:8px;margin-top:6px}
+.hl>span{flex:1;background:rgba(255,255,255,.16);border-radius:12px;padding:6px 10px;font-size:13px;display:flex;justify-content:space-between;align-items:center}
+.hl b{font-size:18px;font-weight:800}
+.hl-sub{display:block;opacity:.7;font-size:11px;margin-top:4px}
 .people{display:flex;gap:8px;margin-top:14px}
 .pcard{flex:1;min-width:0;background:#ffffff1f;border:1px solid #ffffff2e;border-radius:16px;padding:8px 10px;display:flex;align-items:center;gap:8px}
 .pcard b{display:block;font-size:17px}
@@ -116,7 +120,8 @@ dialog::backdrop{background:#0f172a80;backdrop-filter:blur(3px)}
     <div class="row"><small>الرصيد الحالي</small><span class="sp"></span>
       <span id="who"></span><button class="ghost" onclick="sb.auth.signOut()">خروج</button></div>
     <div class="bal" id="bal">0</div>
-    <div class="row"><small><span id="plabel">هذا الشهر</span>: مرحّل <b id="mc">0</b> + دخل <b id="mi">0</b> = <b id="mb">0</b> · مصروف <b id="me">0</b></small></div>
+    <div class="hl"><span>💼 الميزانية <b id="mb">0</b></span><span>🧾 المصروف <b id="me">0</b></span></div>
+    <small class="hl-sub"><span id="plabel">هذا الشهر</span>: مرحّل <span id="mc">0</span> + دخل <span id="mi">0</span></small>
     <div class="people" id="per"></div>
     <div class="minor">
       <button onclick="openTx('income')">＋ إضافة فلوس</button>
