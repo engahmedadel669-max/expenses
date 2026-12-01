@@ -37,6 +37,10 @@ header small{opacity:.85}
 .hl>span{flex:1;background:rgba(255,255,255,.16);border-radius:12px;padding:6px 10px;font-size:13px;display:flex;justify-content:space-between;align-items:center}
 .hl b{font-size:18px;font-weight:800}
 .hl-sub{display:block;opacity:.7;font-size:11px;margin-top:4px}
+.quick{display:flex;gap:6px;overflow-x:auto;margin:0 0 6px;scrollbar-width:none}
+.quick:empty{display:none}
+.quick button{flex:none;border:1px solid var(--line);background:var(--chip);border-radius:999px;padding:4px 10px;font-size:12px;white-space:nowrap}
+.cmp{font-size:11px;font-weight:700;margin-inline-start:4px}
 .people{display:flex;gap:8px;margin-top:14px}
 .pcard{flex:1;min-width:0;background:#ffffff1f;border:1px solid #ffffff2e;border-radius:16px;padding:8px 10px;display:flex;align-items:center;gap:8px}
 .pcard b{display:block;font-size:17px}
@@ -121,7 +125,7 @@ dialog::backdrop{background:#0f172a80;backdrop-filter:blur(3px)}
       <span id="who"></span><button class="ghost" onclick="sb.auth.signOut()">خروج</button></div>
     <div class="bal" id="bal">0</div>
     <div class="hl"><span>💼 الميزانية <b id="mb">0</b></span><span>🧾 المصروف <b id="me">0</b></span></div>
-    <small class="hl-sub"><span id="plabel">هذا الشهر</span>: مرحّل <span id="mc">0</span> + دخل <span id="mi">0</span></small>
+    <small class="hl-sub"><span id="plabel">هذا الشهر</span>: مرحّل <span id="mc">0</span> + دخل <span id="mi">0</span><span id="daily"></span></small>
     <div class="people" id="per"></div>
     <div class="minor">
       <button onclick="openTx('income')">＋ إضافة فلوس</button>
@@ -147,6 +151,10 @@ dialog::backdrop{background:#0f172a80;backdrop-filter:blur(3px)}
       <input id="month" type="month" style="width:auto">
     </div>
     <div id="rep"></div>
+    <div class="row" style="margin-top:12px">
+      <button class="btn gray" style="margin:0" onclick="exportCSV()">📤 تصدير Excel</button>
+      <button class="btn gray" style="margin:0" onclick="backupJSON()">💾 نسخة احتياطية</button>
+    </div>
     <hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
     <div class="row">
       <input id="cycAt" type="datetime-local" style="flex:1">
@@ -184,6 +192,7 @@ dialog::backdrop{background:#0f172a80;backdrop-filter:blur(3px)}
     <button type="button" onclick="calcKey('=')">=</button>
     <button type="button" onclick="calcKey('del')">⌫</button>
   </div>
+  <div id="txQuick" class="quick"></div>
   <input id="txNote" placeholder="📝 ملاحظة (اختياري)" style="margin:0 0 4px">
   <div id="txCats"></div>
   <div id="txPeople" class="row">
@@ -339,7 +348,12 @@ function render() {
   $('mc').textContent = fmt(mc);
   $('mi').textContent = fmt(mi);
   $('mb').textContent = fmt(mc + mi);
-  $('me').textContent = fmt(mt.filter(t => t.kind === 'expense').reduce((s, t) => s + +t.amount, 0));
+  const me = mt.filter(t => t.kind === 'expense').reduce((s, t) => s + +t.amount, 0);
+  $('me').textContent = fmt(me);
+  // فاضل كام يوم وكام في اليوم (نهاية الدورة المتوقعة = بعد شهر من بدايتها)
+  const now = new Date(), end = cr.to || new Date(cr.from.getFullYear(), cr.from.getMonth() + 1, cr.from.getDate(), cr.from.getHours(), cr.from.getMinutes());
+  const days = Math.max(1, Math.ceil((end - now) / 864e5)), left = mc + mi - me;
+  $('daily').textContent = left > 0 ? ` · فاضل ${days.toLocaleString('ar-EG')} يوم ≈ ${fmt(Math.floor(left / days))} في اليوم` : '';
 
   renderList();
   $('catlist').innerHTML = cats.map(c => `<div class="tx" onclick="openCat(${c.id})">
@@ -411,6 +425,36 @@ function repRange() {
   if (!$('month').value) $('month').value = localDT(new Date()).slice(0, 7);
   return monthRange($('month').value);
 }
+function prevRange(r) {
+  if (cycles.length) {
+    const i = cycles.findIndex(c => +new Date(c.start_at) === +r.from);
+    return i >= 0 && cycles[i + 1] ? cycleRange(cycles[i + 1]) : null;
+  }
+  const d = new Date(r.from.getFullYear(), r.from.getMonth() - 1, 1);
+  return monthRange(localDT(d).slice(0, 7));
+}
+// ---- تصدير Excel ونسخة احتياطية (بينزلوا ملف على الجهاز) ----
+function download(name, text, type) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], {type}));
+  a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+function exportCSV() {
+  const r = repRange(), list = txs.filter(t => inRange(t, r)).slice().reverse();
+  const q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+  const kinds = {expense: 'مصروف', income: 'دخل', transfer: 'تحويل'};
+  const rows = [['التاريخ', 'النوع', 'التصنيف', 'الملاحظة', 'الشخص', 'إلى', 'المبلغ']].concat(list.map(t => [
+    localDT(new Date(t.created_at)).replace('T', ' '), kinds[t.kind], t.kind === 'expense' ? catOf(t.category_id).name : '',
+    t.note, nameOf(t.user_email), nameOf(t.to_email), t.amount]));
+  download(`مصاريف-${localDT(r.from).slice(0, 10)}.csv`, '﻿' + rows.map(r => r.map(q).join(',')).join('\r\n'), 'text/csv;charset=utf-8');
+  toast('✓ اتنزل الملف');
+}
+function backupJSON() {
+  const data = {exported_at: new Date().toISOString(), transactions: txs, categories: cats, cycles};
+  download(`expenses-backup-${localDT(new Date()).slice(0, 10)}.json`, JSON.stringify(data, null, 1), 'application/json');
+  toast('✓ اتنزلت النسخة الاحتياطية');
+}
 function fillCycles() {
   const sel = $('cyc').value;
   $('cyc').innerHTML = cycles.map((c, i) => {
@@ -453,6 +497,16 @@ function renderRep() {
     byU[t.user_email] = (byU[t.user_email] || 0) + +t.amount;
   });
   const sorted = Object.entries(by).sort((a, b) => b[1] - a[1]);
+  // مقارنة كل تصنيف بالفترة اللي قبلها
+  const pr = prevRange(r), prev = {};
+  if (pr) txs.filter(t => t.kind === 'expense' && inRange(t, pr)).forEach(t => { const k = t.category_id ?? 0; prev[k] = (prev[k] || 0) + +t.amount; });
+  const cmp = (k, v) => {
+    if (!pr) return '';
+    const p = prev[k];
+    if (!p) return `<span class="cmp muted">جديد</span>`;
+    const d = Math.round((v - p) / p * 100);
+    return d ? `<span class="cmp ${d > 0 ? 'exp' : 'inc'}">${d > 0 ? '↑' : '↓'}${Math.abs(d).toLocaleString('ar-EG')}%</span>` : '';
+  };
   // الدونات
   let acc = 0;
   const stops = sorted.map(([id, v]) => { const c = catOf(+id || null), a = acc; acc += v / tot * 100; return `${c.color} ${a}% ${acc}%`; }).join(',');
@@ -463,7 +517,7 @@ function renderRep() {
       <div class="chead" onclick="toggleCat('${id}')">
         <div class="row"><div class="ic" style="width:36px;height:36px;font-size:18px;background:${c.color}2e">${esc(c.icon)}</div>
           <div class="sp"><b>${esc(c.name)}</b> <span class="muted">· ${list.length} بند</span></div>
-          <b>${fmt(v)}</b> <span class="muted">${Math.round(v / tot * 100)}%</span> <span class="chev">◀</span></div>
+          <b>${fmt(v)}</b>${cmp(id, v)} <span class="muted">${Math.round(v / tot * 100)}%</span> <span class="chev">◀</span></div>
         <div class="bar"><i style="width:${v / tot * 100}%;background:${c.color}"></i></div></div>
       <div class="citems">${list.map(t => txRow(t, true)).join('')}</div></div>`;
   }).join('');
@@ -478,7 +532,7 @@ function renderRep() {
     <div class="stat"><span class="sp">🧾 إجمالي المصروف</span><b class="exp">${fmt(tot)}</b></div>
     <div class="stat" style="border-top:1px dashed var(--line)"><span class="sp"><b>💰 المتبقي</b></span><b style="font-size:18px" class="${left < 0 ? 'exp' : 'inc'}">${fmt(left)}</b></div>`;
   $('rep').innerHTML = summary + (tot
-    ? `${donut}<h4 style="margin:14px 0 2px">حسب التصنيف <span class="muted">(اضغط على التصنيف لعرض بنوده)</span></h4>${rows}<h4 style="margin:16px 0 2px">حسب الشخص</h4>${users}`
+    ? `${donut}<h4 style="margin:14px 0 2px">حسب التصنيف <span class="muted">(اضغط على التصنيف لعرض بنوده${pr ? ' · الأسهم مقارنة بـ' + (cycles.length ? 'الدورة' : 'الشهر') + ' اللي فات' : ''})</span></h4>${rows}<h4 style="margin:16px 0 2px">حسب الشخص</h4>${users}`
     : `<p class="muted" style="text-align:center;padding:16px 0">مفيش مصاريف في ${cycles.length ? 'الدورة' : 'الشهر'} ده.</p>`);
 }
 $('month').onchange = renderRep;
@@ -513,12 +567,30 @@ function openTx(kind, id) {
   $('txCats').classList.toggle('hide', kind !== 'expense');
   $('txCyc').checked = false;
   $('txCycWrap').classList.toggle('hide', kind !== 'income' || !!id);
-  drawTxCats();
+  drawTxCats(); drawQuick(kind === 'expense' && !id);
   $('dTx').showModal(); $('txAmt').focus();
 }
 function drawTxCats() {
   $('txCats').innerHTML = '<div class="grid">' + cats.map(c =>
     `<div class="chip ${c.id === cur.cat ? 'on' : ''}" style="background:${c.color}22" onclick="cur.cat=${c.id};drawTxCats()"><span>${esc(c.icon)}</span>${esc(c.name)}</div>`).join('') + '</div>';
+}
+// ---- إضافة سريعة: آخر مصاريف مختلفة، بلمسة بتتملى (مبلغ + ملاحظة + تصنيف) ----
+let quick = [];
+function drawQuick(show) {
+  quick = [];
+  if (show) for (const t of txs) {
+    if (t.kind !== 'expense') continue;
+    const k = t.category_id + '|' + (t.note || '') + '|' + t.amount;
+    if (!quick.some(q => q.k === k)) quick.push({k, t});
+    if (quick.length >= 6) break;
+  }
+  $('txQuick').innerHTML = quick.map((q, i) =>
+    `<button type="button" onclick="useQuick(${i})">${esc(catOf(q.t.category_id).icon)} ${esc(q.t.note || catOf(q.t.category_id).name)} · ${fmt(q.t.amount)}</button>`).join('');
+}
+function useQuick(i) {
+  const t = quick[i].t;
+  $('txAmt').value = t.amount; $('txNote').value = t.note || ''; cur.cat = t.category_id;
+  calcPreview(); drawTxCats();
 }
 // ---- الآلة الحاسبة في خانة المبلغ (مثال: 50+30+20×2) ----
 function calc(s) {
@@ -595,7 +667,17 @@ async function delCat() {
   await sb.from('categories').delete().eq('id', cur.catId); $('dCat').close(); toast('✓ اتحذف'); load();
 }
 
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+// ---- تحديث تلقائي: أول ما نسخة جديدة تتنشر التطبيق يعمل reload لوحده (ومش وإنت بتكتب عملية) ----
+if ('serviceWorker' in navigator) {
+  const hadSW = !!navigator.serviceWorker.controller;
+  let pending = false;
+  const reload = () => { if (document.querySelector('dialog[open]')) pending = true; else location.reload(); };
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadSW) reload(); });
+  document.querySelectorAll('dialog').forEach(d => d.addEventListener('close', () => pending && location.reload()));
+  navigator.serviceWorker.register('sw.js', {updateViaCache: 'none'}).then(reg => {
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) reg.update(); });
+  });
+}
 </script>
 </body>
 </html>
