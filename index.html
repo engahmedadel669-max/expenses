@@ -135,6 +135,11 @@ dialog::backdrop{background:#0f172a80;backdrop-filter:blur(3px)}
 
   <div id="tabs">
   <section id="t-list" class="card">
+    <div id="recBanner" class="hide" style="background:var(--brandSoft);border-radius:14px;padding:10px;margin-bottom:10px">
+      <div class="row"><b class="sp">📌 مصاريف ثابتة لسه متسجلتش في الدورة دي</b></div>
+      <div id="recPend"></div>
+      <button class="btn" style="margin-top:6px;padding:9px" onclick="addRecs()">سجّلهم كلهم</button>
+    </div>
     <div class="search">
       <input id="q" type="search" placeholder="🔍 بحث بالملاحظة أو التصنيف أو الاسم">
     </div>
@@ -165,6 +170,11 @@ dialog::backdrop{background:#0f172a80;backdrop-filter:blur(3px)}
   <section id="t-cats" class="card hide">
     <div id="catlist"></div>
     <button class="btn" onclick="openCat()">+ تصنيف جديد</button>
+    <div id="recSec" class="hide">
+      <h4 style="margin:18px 0 2px">📌 المصاريف الثابتة <span class="muted">(بتتسجل مع كل دورة بلمسة)</span></h4>
+      <div id="reclist"></div>
+      <button class="btn gray" onclick="openRec()">+ مصروف ثابت</button>
+    </div>
   </section>
   </div>
 
@@ -214,10 +224,24 @@ dialog::backdrop{background:#0f172a80;backdrop-filter:blur(3px)}
   <div class="row">اللون <input id="catColor" type="color" value="#4f46e5" style="height:44px"></div>
   <div class="emo" id="emo"></div>
   <input id="catIcon" placeholder="أو اكتب أي إيموجي" maxlength="4">
+  <input id="catBudget" type="text" inputmode="decimal" placeholder="🎯 ميزانية الدورة للتصنيف ده (اختياري)">
   <button class="btn" onclick="saveCat()">حفظ</button>
   <div class="row">
     <button class="btn gray hide" id="catDel" onclick="delCat()">🗑 حذف</button>
     <button class="btn gray" onclick="dCat.close()">إلغاء</button>
+  </div>
+</dialog>
+
+<dialog id="dRec">
+  <h3 id="recTitle" style="margin-top:0">مصروف ثابت</h3>
+  <input id="recAmt" type="text" inputmode="decimal" placeholder="المبلغ">
+  <input id="recNote" placeholder="الاسم (مثلاً: الإيجار)">
+  <select id="recCat"></select>
+  <select id="recWho"></select>
+  <button class="btn" onclick="saveRec()">حفظ</button>
+  <div class="row">
+    <button class="btn gray hide" id="recDel" onclick="delRec()">🗑 حذف</button>
+    <button class="btn gray" onclick="dRec.close()">إلغاء</button>
   </div>
 </dialog>
 
@@ -231,7 +255,7 @@ const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const $ = id => document.getElementById(id);
 const fmt = n => Number(n).toLocaleString('ar-EG', {maximumFractionDigits: 2}) + ' ج';
 const EMO = '🍔🛒🚕⛽💡💧🔥📱🏠💊👶🎓👗🎁🍽️☕🚌✈️🎬💇🐾🔧🧾💳🏦💼📦❤️🎮📚🧴🥖'.match(/\p{Extended_Pictographic}️?/gu);
-let cats = [], txs = [], people = [], cycles = [], cur = {}, user = null;
+let cats = [], txs = [], people = [], cycles = [], recs = [], cur = {}, user = null, hasBudget = false, hasRec = false;
 const openCats = new Set(); // التصنيفات المفتوحة في التقرير
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -297,14 +321,17 @@ sb.auth.onAuthStateChange((_e, s) => {
 
 // ---- Data ----
 async function load() {
-  const [c, t, p, y] = await Promise.all([
+  const [c, t, p, y, rc] = await Promise.all([
     sb.from('categories').select('*').order('id'),
     loadAllTx(),
     sb.rpc('household'),
-    sb.from('cycles').select('*').order('start_at', {ascending: false})
+    sb.from('cycles').select('*').order('start_at', {ascending: false}),
+    sb.from('recurring').select('*').order('id')
   ]);
   if (c.error || t.error) return alert('مفيش صلاحية — اتأكد إن إيميلك متضاف في allowed_users');
   cats = c.data; txs = t.data; cycles = y.error ? [] : y.data;
+  // الميزانية والمصاريف الثابتة بيظهروا بس لو الـ migration اتنفذ في Supabase
+  hasBudget = cats.some(x => 'budget' in x); hasRec = !rc.error; recs = rc.error ? [] : rc.data;
   people = p.error ? [] : p.data.map(r => typeof r === 'string' ? r : r.household);
   render();
 }
@@ -358,8 +385,9 @@ function render() {
   renderList();
   $('catlist').innerHTML = cats.map(c => `<div class="tx" onclick="openCat(${c.id})">
     <div class="ic" style="background:${c.color}2e">${esc(c.icon)}</div><b class="sp">${esc(c.name)}</b>
+    ${c.budget ? `<span class="muted">🎯 ${fmt(c.budget)}</span>` : ''}
     <span style="width:18px;height:18px;border-radius:50%;background:${c.color}"></span></div>`).join('');
-  renderRep();
+  renderRep(); renderRecs(cr);
 }
 
 // ---- قائمة العمليات مجمعة باليوم + فلتر يوم وبحث (في الذاكرة بس، بيرجعوا فاضيين عند الخروج) ----
@@ -512,13 +540,16 @@ function renderRep() {
   const stops = sorted.map(([id, v]) => { const c = catOf(+id || null), a = acc; acc += v / tot * 100; return `${c.color} ${a}% ${acc}%`; }).join(',');
   const donut = tot ? `<div class="donut" style="background:conic-gradient(${stops})"><div><span class="muted">إجمالي المصروف</span><b style="font-size:18px">${fmt(tot)}</b></div></div>` : '';
   const rows = sorted.map(([id, v]) => {
-    const c = catOf(+id || null), list = items[id];
+    const c = catOf(+id || null), list = items[id], bud = +c.budget || 0, over = bud && v > bud;
+    // لو للتصنيف ميزانية: الشريط بيتقاس عليها، وبيحمر لو عدّاها
+    const pct = bud ? Math.min(100, v / bud * 100) : v / tot * 100;
+    const budTxt = bud ? `<div class="muted" style="margin-top:2px">${over ? '⚠️ عدّى الميزانية بـ ' + fmt(v - bud) : 'فاضل ' + fmt(bud - v) + ' من ' + fmt(bud)}</div>` : '';
     return `<div class="crow ${openCats.has(id) ? 'open' : ''}" data-k="${id}">
       <div class="chead" onclick="toggleCat('${id}')">
         <div class="row"><div class="ic" style="width:36px;height:36px;font-size:18px;background:${c.color}2e">${esc(c.icon)}</div>
           <div class="sp"><b>${esc(c.name)}</b> <span class="muted">· ${list.length} بند</span></div>
           <b>${fmt(v)}</b>${cmp(id, v)} <span class="muted">${Math.round(v / tot * 100)}%</span> <span class="chev">◀</span></div>
-        <div class="bar"><i style="width:${v / tot * 100}%;background:${c.color}"></i></div></div>
+        <div class="bar"><i style="width:${pct}%;background:${over ? 'var(--exp)' : c.color}"></i></div>${budTxt}</div>
       <div class="citems">${list.map(t => txRow(t, true)).join('')}</div></div>`;
   }).join('');
   const users = Object.entries(byU).sort((a, b) => b[1] - a[1]).map(([e, v]) =>
@@ -648,6 +679,8 @@ function openCat(id) {
   $('catName').value = c?.name ?? '';
   $('catColor').value = c?.color ?? '#4f46e5';
   $('catIcon').value = c?.icon ?? '🛒';
+  $('catBudget').value = c?.budget ?? '';
+  $('catBudget').classList.toggle('hide', !hasBudget);
   $('catDel').classList.toggle('hide', !id);
   drawEmo(); $('dCat').showModal();
 }
@@ -658,6 +691,11 @@ $('catIcon').oninput = drawEmo;
 async function saveCat() {
   const row = {name: $('catName').value.trim(), color: $('catColor').value, icon: $('catIcon').value.trim() || '📦'};
   if (!row.name) return toast('اكتب اسم التصنيف', true);
+  if (hasBudget) {
+    const b = $('catBudget').value.trim() ? calc($('catBudget').value) : null;
+    if (b !== null && !(b > 0)) return toast('اكتب ميزانية صحيحة أو سيبها فاضية', true);
+    row.budget = b;
+  }
   const {error} = cur.catId ? await sb.from('categories').update(row).eq('id', cur.catId) : await sb.from('categories').insert(row);
   if (error) return toast(error.message, true);
   $('dCat').close(); toast('✓ اتحفظ'); load();
@@ -667,6 +705,52 @@ async function delCat() {
   await sb.from('categories').delete().eq('id', cur.catId); $('dCat').close(); toast('✓ اتحذف'); load();
 }
 
+// ---- المصاريف الثابتة: بتظهر في بانر أول الدورة لحد ما تتسجل ----
+let pendRecs = [];
+function renderRecs(cr) {
+  $('recSec').classList.toggle('hide', !hasRec);
+  $('reclist').innerHTML = recs.map(r => { const c = catOf(r.category_id);
+    return `<div class="tx" onclick="openRec(${r.id})"><div class="ic" style="background:${c.color}2e">${esc(c.icon)}</div>
+      <div class="sp"><b>${esc(r.note || c.name)}</b><div class="muted">${av(r.user_email, 'sm')} ${esc(nameOf(r.user_email))}</div></div>
+      <div class="amt exp">${fmt(r.amount)}</div></div>`; }).join('');
+  pendRecs = recs.filter(r => !r.last_added_at || new Date(r.last_added_at) < cr.from);
+  $('recBanner').classList.toggle('hide', !pendRecs.length);
+  $('recPend').innerHTML = pendRecs.map(r => `<div class="row muted" style="font-size:13px"><span class="sp">${esc(catOf(r.category_id).icon)} ${esc(r.note || catOf(r.category_id).name)}</span>${fmt(r.amount)}</div>`).join('');
+}
+async function addRecs() {
+  if (!pendRecs.length || !confirm(`تسجّل ${pendRecs.length} مصروف ثابت بتاريخ النهارده؟`)) return;
+  const now = new Date().toISOString();
+  const {error} = await sb.from('transactions').insert(pendRecs.map(r =>
+    ({kind: 'expense', amount: r.amount, note: r.note, category_id: r.category_id, user_email: r.user_email, to_email: null, created_at: now})));
+  if (error) return toast(error.message, true);
+  await sb.from('recurring').update({last_added_at: now}).in('id', pendRecs.map(r => r.id));
+  toast('✓ اتسجلوا'); load();
+}
+function openRec(id) {
+  const r = id ? recs.find(x => x.id === id) : null;
+  cur = {recId: id};
+  $('recTitle').textContent = id ? 'تعديل مصروف ثابت' : 'مصروف ثابت جديد';
+  $('recAmt').value = r?.amount ?? ''; $('recNote').value = r?.note ?? '';
+  $('recCat').innerHTML = cats.map(c => `<option value="${c.id}" ${c.id === (r?.category_id ?? cats[0]?.id) ? 'selected' : ''}>${esc(c.icon)} ${esc(c.name)}</option>`).join('');
+  const who = r?.user_email ?? user.email;
+  $('recWho').innerHTML = (people.length ? people : [user.email]).map(e => `<option value="${esc(e)}" ${e === who ? 'selected' : ''}>على: ${esc(nameOf(e))}</option>`).join('');
+  $('recDel').classList.toggle('hide', !id);
+  $('dRec').showModal();
+}
+async function saveRec() {
+  const amount = calc($('recAmt').value);
+  if (!(amount > 0)) return toast('اكتب مبلغ صحيح', true);
+  const row = {amount, note: $('recNote').value.trim() || null, category_id: +$('recCat').value || null, user_email: $('recWho').value};
+  // الجديد بيتعلّم إنه اتسجل في الدورة الحالية عشان ميطلبش يتسجل تاني لو إنت سجلته بإيدك قبل كده
+  if (!cur.recId && confirm('اتسجل المصروف ده بالفعل في الدورة الحالية؟')) row.last_added_at = new Date().toISOString();
+  const {error} = cur.recId ? await sb.from('recurring').update(row).eq('id', cur.recId) : await sb.from('recurring').insert(row);
+  if (error) return toast(error.message, true);
+  $('dRec').close(); toast('✓ اتحفظ'); load();
+}
+async function delRec() {
+  if (!confirm('تحذف المصروف الثابت ده؟ (المصاريف اللي اتسجلت منه قبل كده هتفضل زي ما هي)')) return;
+  await sb.from('recurring').delete().eq('id', cur.recId); $('dRec').close(); toast('✓ اتحذف'); load();
+}
 // ---- تحديث تلقائي: أول ما نسخة جديدة تتنشر التطبيق يعمل reload لوحده (ومش وإنت بتكتب عملية) ----
 if ('serviceWorker' in navigator) {
   const hadSW = !!navigator.serviceWorker.controller;

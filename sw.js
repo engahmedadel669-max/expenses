@@ -1,4 +1,4 @@
-const C = 'exp-v10';
+const C = 'exp-v11';
 self.addEventListener('install', e => {
   self.skipWaiting();
   e.waitUntil(caches.open(C).then(c => c.addAll(['./', 'index.html', 'manifest.json', 'icon.svg'])));
